@@ -1,16 +1,16 @@
-from typing import Optional
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import PystagramBasicDisplayApiProtocol
 
 class AccessToken:
     """ The `AccessToken` node of the Instagram Basic Display API.
     :param basic_display_api: An instance of the :class:`PystagramGraphApi` class.
     :type basic_display_api: :class:`PystagramGraphApi`
     """
-    def __init__(self, basic_display_api: "PystagramBasicDisplayApi"):
+    def __init__(self, basic_display_api: PystagramBasicDisplayApiProtocol) -> None:
         """ Initialize the `AccessToken` node of the Instagram Basic Display API."""
         self.basic_display_api = basic_display_api
 
-    def get(self, grant_type: Optional[str] = "ig_exchange_token", client_id: Optional[int] = None, client_secret: Optional[str] = None, access_token: Optional[str] = None):
+    def get(self, grant_type: str | None = "ig_exchange_token", client_id: int | None = None, client_secret: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Gets a Long-Lived User Access Token.
         Gets a long-lived user access token from a short-lived user access token.
         :param grant_type: The type of grant to request, defaults to "ig_exchange_token"

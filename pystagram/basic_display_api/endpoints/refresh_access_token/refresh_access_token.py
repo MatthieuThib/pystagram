@@ -1,16 +1,16 @@
-from typing import Optional
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import PystagramBasicDisplayApiProtocol
 
 class RefreshAccessToken:
     """ The `RefreshAccessToken` node of the Instagram Basic Display API.
     :param basic_display_api: An instance of the :class:`PystagramBasicDisplayApi` class.
     :type basic_display_api: :class:`PystagramBasicDisplayApi`
     """
-    def __init__(self, basic_display_api: "PystagramBasicDisplayApi"):
+    def __init__(self, basic_display_api: PystagramBasicDisplayApiProtocol) -> None:
         """ Initialize the `RefreshAccessToken` node of the Instagram Basic Display API."""
         self.basic_display_api = basic_display_api
 
-    def get(self, access_token: str, grant_type: Optional[str] = "ig_exchange_token"):
+    def get(self, access_token: str, grant_type: str | None = "ig_exchange_token") -> PystagramApiResponse:
         """ Gets a refreshed long-lived Instagram User Access Token that is at least 24 hours old but has not expired.
         :param access_token: The short-lived user access token, inferred from the `PystagramBasicDisplayApi` instance if None, defaults to None
         :type access_token: str, optional

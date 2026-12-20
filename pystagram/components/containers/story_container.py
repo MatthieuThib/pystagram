@@ -1,5 +1,3 @@
-from typing import Optional
-
 from pystagram.components.containers.base_container import BaseContainer
 from pystagram.components.media_type.media_type import MediaType
 
@@ -16,10 +14,10 @@ class StoryContainer(BaseContainer):
     """
     def __init__(
         self,
-        image_url: Optional[str] = None,
-        video_url: Optional[str] = None,
-        reel_url: Optional[str] = None
-    ):
+        image_url: str | None = None,
+        video_url: str | None = None,
+        reel_url: str | None = None
+    ) -> None:
         """ Initialize a StoryContainer."""
         super().__init__()
         self.media_type = MediaType.STORIES

@@ -1,16 +1,16 @@
-from typing import Optional
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import GraphApiNodeProtocol
 
 class Mentions:
     """ The `Mentions` node of the Instagram Graph API.
     :param user: An instance of the :class:`User` class.
     :type user: :class:`User`
     """
-    def __init__(self, user: "User"):
+    def __init__(self, user: GraphApiNodeProtocol) -> None:
         """ Initialize the `Mentions` node of the Instagram Graph API."""
         self.user = user
 
-    def create(self, media_id: str, message: str, comment_id: Optional[str] = None, user_id: Optional[str] = None, access_token: Optional[str] = None):
+    def create(self, media_id: str, message: str, comment_id: str | None = None, user_id: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Creates an Instagram Comment on an Instagram Media or Instagram comment in which an Instagram User has been @mentioned in.
         :param media_id: The ID of the media where the user was mentioned.
         :type media_id: str

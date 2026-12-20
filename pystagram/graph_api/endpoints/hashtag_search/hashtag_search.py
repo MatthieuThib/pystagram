@@ -1,16 +1,16 @@
-from typing import Optional
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import PystagramGraphApiProtocol
 
 class HashtagSearch:
     """ The `HashtagSearch` node of the Instagram Graph API.
     :param graph_api: An instance of the :class:`PystagramGraphApi` class.
     :type graph_api: :class:`PystagramGraphApi`
     """
-    def __init__(self, graph_api: "PystagramGraphApi"):
+    def __init__(self, graph_api: PystagramGraphApiProtocol) -> None:
         """ Initialize the `HashtagSearch` node of the Instagram Graph API."""
         self.graph_api = graph_api
 
-    def get(self, q: str, user_id: Optional[str] = None, access_token: Optional[str] = None):
+    def get(self, q: str, user_id: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Get the id of an Instagram hashtag. IDs are both static and global (i.e, the ID for #bluebottle will always be 17843857450040591 for all apps and all app users).
         :param q: The hashtag to search for.
         :type q: str

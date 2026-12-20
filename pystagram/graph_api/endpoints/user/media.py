@@ -1,5 +1,6 @@
-from typing import Optional, Type
-
+from typing import NoReturn
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import GraphApiNodeProtocol
 from pystagram.components.containers.base_container import BaseContainer
 from pystagram.helpers.decorators import cursor_paginated
 from pystagram.helpers.errors import (
@@ -14,13 +15,13 @@ class Media:
     :type user: :class:`User`    :param max_pages: The maximum number of pages to get from paginated endpoints, defaults to 5
     :type max_pages: int, optional
     """
-    def __init__(self, user: "User"):
+    def __init__(self, user: GraphApiNodeProtocol) -> None:
         """ Initialize the `Media` node of the Instagram Graph API."""
         self.user = user
         self.max_pages = self.user.graph_api.MAX_PAGES
 
     @cursor_paginated
-    def get(self, user_id: Optional[str] = None, access_token: Optional[str] = None, limit: Optional[int] = 25, after: Optional[str] = None, before: Optional[str] = None):
+    def get(self, user_id: str | None = None, access_token: str | None = None, limit: int | None = 25, after: str | None = None, before: str | None = None) -> PystagramApiResponse:
         """ Get a collection of IG Media on an IG User. Paginated endpoint.
         :param user_id: The ID of the user to get media from, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type user_id: str, optional
@@ -44,10 +45,10 @@ class Media:
         }
         return self.user.graph_api.api_request(method="GET", endpoint=f"/{user_id}/media", params=params)
 
-    def create(self, container: Type[BaseContainer], user_id: Optional[str] = None, access_token: Optional[str] = None):
+    def create(self, container: BaseContainer, user_id: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Create an image, carousel, story or reel Instagram Container.
         :param container: The container to create on the Instagram user. Can be an instance of the :class:`ImageContainer`, :class:`VideoContainer`, :class:`CarouselContainer`, :class:`StoryContainer` or :class:`ReelContainer` classes.
-        :type container: Type[BaseContainer]
+        :type container: BaseContainer
         :param user_id: The ID of the user to create the container on, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type user_id: str, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
@@ -62,7 +63,7 @@ class Media:
         }
         return self.user.graph_api.api_request(method="POST", endpoint=f"/{user_id}/media", params=params)
 
-    def update(self, *args, **kwargs):
+    def update(self, *args, **kwargs) -> NoReturn:
         """ [Not Supported] Update an Instagram Media.
         :raises InstagramApiEndpointError: User media update is only supported by the Media node
         """
@@ -72,7 +73,7 @@ class Media:
             "See the :class:`pystagram.graph_api.endpoints.media.media.Media` class for additional details."
         )
 
-    def delete(self):
+    def delete(self) -> NoReturn:
         """ [Not Supported] Delete an Instagram Media.
         :raises InstagramApiNotSupportedError: Instagram user media deletion is not supported by the Instagram Graph API.
         """

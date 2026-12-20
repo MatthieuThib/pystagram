@@ -1,10 +1,11 @@
-from typing import List, Optional, Union
-
+from pystagram.helpers.api_client import PystagramApiResponse
 from pystagram.components.metrics import InsightMetrics
 from pystagram.components.periods import Periods
 from pystagram.components.strtotime import Strtotime
 from pystagram.components.timestamp import Timestamp
 from pystagram.helpers.decorators import cursor_paginated
+from pystagram.helpers.formatters import enum_value, format_values
+from pystagram.helpers.protocols import GraphApiNodeProtocol
 
 
 class Insights:
@@ -12,24 +13,27 @@ class Insights:
     :param user: An instance of the :class:`User` class.
     :type user: :class:`User`
     """
-    def __init__(self, user: "User"):
+    def __init__(self, user: GraphApiNodeProtocol) -> None:
         """ Initialize the `Insights` node of the Instagram Graph API."""
         self.user = user
+        self.max_pages = self.user.graph_api.MAX_PAGES
 
     @cursor_paginated
-    def get(self, metric: List[InsightMetrics], period: Periods, since: Optional[Union[Timestamp, Strtotime]] = None, until: Optional[Union[Timestamp, Strtotime]] = None, user_id: Optional[str] = None, access_token: Optional[str] = None):
+    def get(self, metric: list[InsightMetrics], period: Periods, since: Timestamp | Strtotime | None = None, until: Timestamp | Strtotime | None = None, user_id: str | None = None, after: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Get insights on an Instagram user
 
         :param metric: A list of :class:`pystagram.graph_api.components.metrics.insight_metrics.InsightMetrics` to get insights on.
-        :type metric: List[InsightMetrics]
+        :type metric: list[InsightMetrics]
         :param period: The period of time to get insights from.
         :type period: Periods
         :param since: The start time of the insights, defaults to None
-        :type since: Optional[Union[Timestamp, Strtotime]], optional
+        :type since: Timestamp | Strtotime | None, optional
         :param until: The end time of the insights, defaults to None
-        :type until: Optional[Union[Timestamp, Strtotime]], optional
+        :type until: Timestamp | Strtotime | None, optional
         :param user_id: The ID of the user to get insights from, inferred from the `User` instance if None, defaults to None
         :type user_id: str, optional
+        :param after: The cursor to get the next page of insights, defaults to None
+        :type after: str, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{user-id}/insights` endpoint.
@@ -37,10 +41,11 @@ class Insights:
         """
         user_id = user_id or self.user.graph_api.user_id
         params = {
-            "metric": metric,
-            "period": period,
+            "metric": format_values(metric),
+            "period": enum_value(period),
             "since": since,
             "until": until,
+            "after": after,
             "access_token": access_token or self.user.graph_api._access_token,
         }
         return self.user.graph_api.api_request(method="GET", endpoint=f"/{user_id}/insights", params=params)

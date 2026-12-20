@@ -1,6 +1,7 @@
-from typing import List, Optional, Union
-
+from pystagram.helpers.api_client import PystagramApiResponse
 from pystagram.components.fields import UserFields
+from pystagram.helpers.formatters import format_fields
+from pystagram.helpers.protocols import GraphApiNodeProtocol
 
 
 class BusinessDiscovery:
@@ -8,16 +9,16 @@ class BusinessDiscovery:
     :param user: An instance of the :class:`User` class.
     :type user: :class:`User`
     """
-    def __init__(self, user: "User"):
+    def __init__(self, user: GraphApiNodeProtocol) -> None:
         """ Initialize the `BusinessDiscovery` node of the Instagram Graph API."""
         self.user = user
 
-    def get(self, username: str, fields: Optional[List[Union[str, UserFields]]] = None, user_id: Optional[str] = None, access_token: Optional[str] = None):
+    def get(self, username: str, fields: list[str | UserFields] | None = None, user_id: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Get data about another Instagram Business or Creator Instagram User.
         :param username: The username of the Instagram Business or Creator Instagram User.
         :type username: str
         :param fields: A list of :class:`pystagram.graph_api.components.fields.user_fields.UserFields` to get from the user, defaults to None
-        :type fields: Optional[List[Union[str, UserFields]]], optional
+        :type fields: list[str | UserFields] | None, optional
         :param user_id: The ID of the user to get fields and edges from, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type user_id: str, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
@@ -27,8 +28,9 @@ class BusinessDiscovery:
         """
         user_id = user_id or self.user.graph_api.user_id
         username = username.replace("@", "")
+        user_fields = format_fields(fields) or ""
         params = {
-            "fields": "business_discovery.username({}){{{}}}".format(username, fields),
+            "fields": f"business_discovery.username({username}){{{user_fields}}}",
             "access_token": access_token or self.user.graph_api._access_token,
         }
         return self.user.graph_api.api_request(method="GET", endpoint=f"/{user_id}", params=params)

@@ -7,7 +7,6 @@ identify media where they have been @mentioned by components Instagram users, fi
 and get basic metadata and metrics about components Instagram Businesses and Creators.
 """
 
-from typing import Optional
 
 from pystagram.components.fields import AccountFields
 from pystagram.graph_api.endpoints import (
@@ -39,98 +38,97 @@ class PystagramGraphApi(PystagramBaseApiClient):
     API_VERSION: str = "v18.0"
     """ The version of the Instagram Graph API."""
 
-    MAX_PAGES: int = None
+    MAX_PAGES: int | None = None
     """ The maximum number of pages to get from paginated endpoints, defaults to None (no limit)."""
 
     def __init__(
         self,
         app_id: int,
         app_secret: str,
-        access_token: Optional[str] = None,
-        base_uri: Optional[str] = BASE_URI,
-        api_version: Optional[str] = API_VERSION,
-    ):
+        access_token: str | None = None,
+        base_uri: str | None = BASE_URI,
+        api_version: str | None = API_VERSION,
+    ) -> None:
         """ Initialize the Instagram Graph API client."""
         super().__init__(base_url=f"https://{base_uri}/{api_version}")
         self.app_id = app_id
         self.app_secret = app_secret
         self._access_token = access_token
-        self._user_id = None
+        self._user_id: str | None = None
 
-    def get_user_id(self):
+    def get_user_id(self) -> str:
         """ Get the user ID of the Instagram user.
 
         :return: The user ID of the Instagram user.
         :rtype: str
         """
-        return (
-            self.me.accounts.get(
-                fields=[AccountFields.INSTAGRAM_BUSINESS_ACCOUNT],
-                access_token=self._access_token,
-            )
-            .data.get("data", list(dict()))[0]
-            .get(AccountFields.INSTAGRAM_BUSINESS_ACCOUNT, dict())
-            .get(AccountFields.ID, 0)
-        )
+        accounts = self.me.accounts.get(
+            fields=[AccountFields.INSTAGRAM_BUSINESS_ACCOUNT],
+            access_token=self._access_token,
+        ).data.get("data", [])
+        if not accounts:
+            return ""
+        account = accounts[0].get(AccountFields.INSTAGRAM_BUSINESS_ACCOUNT, {})
+        return str(account.get(AccountFields.ID, ""))
 
     @property
-    def user_id(self):
+    def user_id(self) -> str:
         """ The user ID of the Instagram user.
         The user id is fetched from the Instagram Graph API if it is not already set.
         """
         return self._user_id or self.get_user_id()
 
     @property
-    def oauth(self):
+    def oauth(self) -> Oauth:
         """ The `OAuth` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.oauth.oauth.Oauth` class for additional details.
         """
         return Oauth(self)
 
     @property
-    def me(self):
+    def me(self) -> Me:
         """ The `Me` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.me.me.Me` class for additional details.
         """
         return Me(self)
 
     @property
-    def comment(self):
+    def comment(self) -> Comment:
         """ The `Comment` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.comment.comment.Comment` class for additional details.
         """
         return Comment(self)
 
     @property
-    def container(self):
+    def container(self) -> Container:
         """ The `Container` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.container.container.Container` class for additional details.
         """
         return Container(self)
 
     @property
-    def hashtag_search(self):
+    def hashtag_search(self) -> HashtagSearch:
         """ The `HashtagSearch` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.hashtag_search.HashtagSearch` class for additional details.
         """
         return HashtagSearch(self)
 
     @property
-    def hashtag(self):
+    def hashtag(self) -> Hashtag:
         """ The `Hashtag` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.hashtag.hashtag.Hashtag` class for additional details.
         """
         return Hashtag(self)
 
     @property
-    def media(self):
+    def media(self) -> Media:
         """ The `Media` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.media.media.Media` class for additional details.
         """
         return Media(self)
 
     @property
-    def user(self):
+    def user(self) -> User:
         """ The `User` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.user.user.User` class for additional details.
         """

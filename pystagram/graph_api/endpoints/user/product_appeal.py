@@ -1,16 +1,16 @@
-from typing import Optional
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import GraphApiNodeProtocol
 
 class ProductAppeal:
     """ The `ProductAppeal` node of the Instagram Graph API.
     :param user: An instance of the :class:`User` class.
     :type user: :class:`User`
     """
-    def __init__(self, user: "User"):
+    def __init__(self, user: GraphApiNodeProtocol) -> None:
         """ Initialize the `ProductAppeal` node of the Instagram Graph API."""
         self.user = user
 
-    def get(self, product_id: str, user_id: Optional[str] = None, access_token: Optional[str] = None):
+    def get(self, product_id: str, user_id: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Get appeal status of a rejected product.
         :param product_id: The ID of the product to get appeal status from.
         :type product_id: str
@@ -28,7 +28,7 @@ class ProductAppeal:
         }
         return self.user.graph_api.api_request(method="GET", endpoint=f"/{user_id}/product_appeal", params=params)
 
-    def create(self, appeal_reason: str, product_id: str, user_id: Optional[str] = None, access_token: Optional[str] = None):
+    def create(self, appeal_reason: str, product_id: str, user_id: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Create an appeal for a rejected product.
         :param appeal_reason: The reason for the appeal.
         :type appeal_reason: str

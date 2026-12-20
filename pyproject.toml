@@ -4,22 +4,21 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pystagram"
-version = "1.2.1"
+version = "1.2.2"
 authors = [
   { name="Matthieu THIBAUT", email="matthieu_thibaut@icloud.com" },
 ]
 description = "API wrapper for Instagram APIs"
 readme = "README.rst"
-license = {file = "LICENSE"}
-requires-python = ">=3.8"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
-    "License :: OSI Approved :: MIT License",
     "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Topic :: Software Development",
@@ -43,12 +42,13 @@ keywords = [
     "basic-display-api",
 ]
 dependencies = [
-    "requests"
+    "requests>=2.32.4",
 ]
 
 [project.optional-dependencies]
 dev = [
     "twine",
+    "ty>=1.5.0",
 ]
 test = [
     "pytest",
@@ -63,3 +63,9 @@ Homepage = "https://github.com/MatthieuThib/pystagram"
 Source = "https://github.com/MatthieuThib/pystagram"
 Issues = "https://github.com/MatthieuThib/pystagram/issues"
 Documentation = "https://pystagram.readthedocs.io/en/latest/"
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = ["pystagram", "examples"]

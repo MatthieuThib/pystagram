@@ -1,5 +1,6 @@
-from typing import Optional
-
+from typing import NoReturn
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import GraphApiNodeProtocol
 from pystagram.helpers.errors import (
     PystagramApiEndpointError,
     PystagramApiNotSupportedError,
@@ -11,11 +12,11 @@ class Stories:
     :param user: An instance of the :class:`User` class.
     :type user: :class:`User`
     """
-    def __init__(self, user: "User"):
+    def __init__(self, user: GraphApiNodeProtocol) -> None:
         """ Initialize the `Stories` node of the Instagram Graph API."""
         self.user = user
 
-    def get(self, user_id: Optional[str] = None, access_token: Optional[str] = None):
+    def get(self, user_id: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Get a collection of story Instagram Media objects on an Instagram User.
         :param user_id: The ID of the user to get stories from, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type user_id: str, optional
@@ -29,7 +30,7 @@ class Stories:
         }
         return self.user.graph_api.api_request(method="GET", endpoint=f"/{user_id}/stories", params=params)
 
-    def create(self, *args, **kwargs):
+    def create(self, *args, **kwargs) -> NoReturn:
         """ [Not Supported] Create a story Instagram Media.
         :raises InstagramApiEndpointError: User story creation is supported by the User Media node
         """
@@ -39,12 +40,12 @@ class Stories:
             "See the :class:`pystagram.graph_api.endpoints.user.media.media.Media` class for additional details."
         )
 
-    def update(self, *args, **kwargs):
+    def update(self, *args, **kwargs) -> NoReturn:
         """ [Not Supported] Update a story Instagram Media.
         :raises InstagramApiNotSupportedError: Instagram user story update is not supported by the Instagram Graph API.
         """
         raise PystagramApiNotSupportedError("Story update is not supported by the Instagram Graph API")
-    def delete(self, *args, **kwargs):
+    def delete(self, *args, **kwargs) -> NoReturn:
         """ [Not Supported] Delete a story Instagram Media.
         :raises InstagramApiNotSupportedError: Instagram user story deletion is not supported by the Instagram Graph API.
         """

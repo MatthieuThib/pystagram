@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 from requests import HTTPError, request
 
@@ -13,10 +13,12 @@ from pystagram.helpers.errors import (
 class PystagramBaseApiClient:
     """A base class for making requests to an API."""
 
-    def __init__(self, base_url: str):
+    def __init__(self, base_url: str) -> None:
         self.base_url = base_url
 
-    def api_request(self, method: str, endpoint: str, params: Dict[str, Any]):
+    def api_request(
+        self, method: str, endpoint: str, params: dict[str, Any]
+    ) -> PystagramApiResponse:
         try:
             response = request(
                 url=self.base_url + endpoint, method=method, params=params

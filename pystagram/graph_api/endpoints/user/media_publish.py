@@ -1,16 +1,16 @@
-from typing import Optional
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import GraphApiNodeProtocol
 
 class MediaPublish:
     """ The `MediaPublish` node of the Instagram Graph API.
     :param user: An instance of the :class:`User` class.
     :type user: :class:`User`
     """
-    def __init__(self, user: "User"):
+    def __init__(self, user: GraphApiNodeProtocol) -> None:
         """ Initialize the `MediaPublish` node of the Instagram Graph API."""
         self.user = user
 
-    def create(self, container_id: str, user_id: Optional[str] = None, access_token: Optional[str] = None):
+    def create(self, container_id: str, user_id: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Publish an Instagram Media Container.
         :param container_id: The ID of the container to publish on the Instagram user.
         :type container_id: str

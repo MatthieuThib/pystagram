@@ -1,5 +1,5 @@
-from typing import Optional
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import BasicDisplayApiNodeProtocol
 from pystagram.helpers.decorators import alternate_url
 
 
@@ -8,12 +8,12 @@ class AccessToken:
     :param oauth: An instance of the :class:`Oauth` class.
     :type oauth: :class:`Oauth`
     """
-    def __init__(self, oauth: "Oauth"):
+    def __init__(self, oauth: BasicDisplayApiNodeProtocol) -> None:
         """ Initializes the `AccessToken` class."""
         self.oauth = oauth
 
     @alternate_url
-    def create(self, code: str, redirect_uri: str, client_id: Optional[int] = None, client_secret: Optional[str] = None, grant_type: Optional[str] = "authorization_code"):
+    def create(self, code: str, redirect_uri: str, client_id: int | None = None, client_secret: str | None = None, grant_type: str | None = "authorization_code") -> PystagramApiResponse:
         """ Gets a short-lived access token in exchange for an authorization code.
         :param code: The authorization code to exchange for a short-lived access token.
         :type code: str
@@ -29,10 +29,10 @@ class AccessToken:
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
         """
         params = {
-            "client_id": client_id or self.oauth.basic_display.app_id,
-            "client_secret": client_secret or self.oauth.basic_display.app_secret,
+            "client_id": client_id or self.oauth.basic_display_api.app_id,
+            "client_secret": client_secret or self.oauth.basic_display_api.app_secret,
             "code": code,
             "grant_type": grant_type,
             "redirect_uri": redirect_uri
         }
-        return self.oauth.basic_display.api_request(method="POST", endpoint="/oauth/access_token", params=params)
+        return self.oauth.basic_display_api.api_request(method="POST", endpoint="/oauth/access_token", params=params)

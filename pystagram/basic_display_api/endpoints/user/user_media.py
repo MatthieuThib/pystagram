@@ -1,5 +1,5 @@
-from typing import Optional
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import BasicDisplayApiNodeProtocol
 from pystagram.helpers.decorators import cursor_paginated
 
 
@@ -10,13 +10,13 @@ class UserMedia:
     :param max_pages: The maximum number of pages to get from paginated endpoints, defaults to 5
     :type max_pages: int, optional
     """
-    def __init__(self, user: "User"):
+    def __init__(self, user: BasicDisplayApiNodeProtocol) -> None:
         """ Initialize the `UserMedia` node of the Instagram Basic Display API."""
         self.user = user
         self.max_pages = self.user.basic_display_api.MAX_PAGES
 
     @cursor_paginated
-    def get(self, user_id: Optional[str] = None, access_token: Optional[str] = None, limit: Optional[int] = 25, after: Optional[str] = None, before: Optional[str] = None):
+    def get(self, user_id: str | None = None, access_token: str | None = None, limit: int | None = 25, after: str | None = None, before: str | None = None) -> PystagramApiResponse:
         """ Get a collection of IG Media on an IG User. Paginated endpoint.
         :param user_id: The ID of the user to get media from, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type user_id: str, optional
@@ -31,7 +31,7 @@ class UserMedia:
         :return: The response from the `GET /{user-id}/media` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
         """
-        user_id = user_id or self.user.basic_display_api.user_id
+        user_id = user_id or "me"
         params = {
             "limit": limit,
             "after": after,

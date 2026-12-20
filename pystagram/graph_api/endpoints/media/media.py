@@ -1,5 +1,7 @@
-from typing import List, Optional, Union
-
+from typing import NoReturn
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.formatters import format_fields
+from pystagram.helpers.protocols import PystagramGraphApiProtocol
 from pystagram.components.fields import MediaFields
 from pystagram.graph_api.endpoints.media.children import Children
 from pystagram.graph_api.endpoints.media.collaborators import Collaborators
@@ -17,28 +19,28 @@ class Media:
     :param graph_api: An instance of the :class:`PystagramGraphApi` class.
     :type graph_api: :class:`PystagramGraphApi`
     """
-    def __init__(self, graph_api: "PystagramGraphApi"):
+    def __init__(self, graph_api: PystagramGraphApiProtocol) -> None:
         """ Initialize the `Media` node of the Instagram Graph API."""
         self.graph_api = graph_api
 
-    def get(self, media_id: str, fields: Optional[List[Union[str, MediaFields]]] = None, access_token: Optional[str] = None):
+    def get(self, media_id: str, fields: list[str | MediaFields] | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Get fields and edges on an Instagram media.
         :param media_id: The ID of the media to get fields and edges from.
         :type media_id: str
         :param fields: A list of :class:`pystagram.graph_api.components.fields.media_fields.MediaFields` to get from the media, defaults to None
-        :type fields: Optional[List[Union[str, MediaFields]]], optional
+        :type fields: list[str | MediaFields] | None, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{media-id}` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
         """
         params = {
-            "fields": None if fields is None else (fields if isinstance(fields, str) else ",".join(fields)),
+            "fields": format_fields(fields),
             "access_token": access_token or self.graph_api._access_token,
         }
         return self.graph_api.api_request(method="GET", endpoint=f"/{media_id}", params=params)
 
-    def create(self, *args, **kwargs):
+    def create(self, *args, **kwargs) -> NoReturn:
         """ [Not Supported] Create an Instagram Media.
         :raises InstagramApiEndpointError: Media creation is only supported by the User Media node
         """
@@ -48,12 +50,12 @@ class Media:
             "See the :class:`pystagram.graph_api.endpoints.user.media.Media` class for additional details."
         )
 
-    def update(self, media_id: str, comment_enabled: Optional[bool] = True, access_token: Optional[str] = None):
+    def update(self, media_id: str, comment_enabled: bool | None = True, access_token: str | None = None) -> PystagramApiResponse:
         """ Update an Instagram media. Only the `comment_enabled` field can be updated.
         :param media_id: The ID of the media to update.
         :type media_id: str
         :param comment_enabled: Whether comments are enabled on the media, defaults to True
-        :type comment_enabled: Optional[bool], optional
+        :type comment_enabled: bool | None, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional
         """
@@ -63,42 +65,42 @@ class Media:
         }
         return self.graph_api.api_request(method="POST", endpoint=f"/{media_id}", params=params)
 
-    def delete(self):
+    def delete(self) -> NoReturn:
         """ [Not Supported] Delete an Instagram Media.
         :raises InstagramApiNotSupportedError: Instagram media deletion is not supported by the Instagram Graph API.
         """
         raise PystagramApiNotSupportedError("Media deletion is not supported by the Instagram Graph API")
 
     @property
-    def children(self):
+    def children(self) -> Children:
         """ The ``Children` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.media.children.Children` class for more information.
         """
         return Children(self)
 
     @property
-    def collaborators(self):
+    def collaborators(self) -> Collaborators:
         """ The `Collaborators` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.media.collaborators.Collaborators` class for more information.
         """
         return Collaborators(self)
 
     @property
-    def comments(self):
+    def comments(self) -> Comments:
         """ The `Comments` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.media.comments.Comments` class for more information.
         """
         return Comments(self)
 
     @property
-    def insights(self):
+    def insights(self) -> Insights:
         """ The `Insights` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.media.insights.Insights` class for more information.
         """
         return Insights(self)
 
     @property
-    def product_tags(self):
+    def product_tags(self) -> ProductTags:
         """ The `ProductTags` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.media.product_tags.ProductTags` class for more information.
         """

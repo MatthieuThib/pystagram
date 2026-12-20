@@ -1,3 +1,4 @@
+import builtins
 from enum import Enum, unique
 
 
@@ -8,6 +9,6 @@ class Scopes(str, Enum):
     USER_MEDIA = "user_media"
 
     @classmethod
-    def list(cls):
+    def list(cls) -> builtins.list[str]:
         """ Return a list of all fields values."""
         return list(map(lambda field: field.value, cls))

@@ -1,5 +1,5 @@
-from typing import Optional
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import GraphApiNodeProtocol
 
 class CatalogProductSearch:
     """ The `CatalogProductSearch` node of the Instagram Graph API.
@@ -7,16 +7,16 @@ class CatalogProductSearch:
     :type user: :class:`User`
     """
 
-    def __init__(self, user: "User"):
+    def __init__(self, user: GraphApiNodeProtocol) -> None:
         """ Initialize the `CatalogProductSearch` node of the Instagram Graph API."""
         self.user = user
 
-    def get(self, catalog_id: int = None, q: Optional[str] = None, user_id: Optional[str] = None, access_token: Optional[str] = None):
+    def get(self, catalog_id: int | None = None, q: str | None = None, user_id: str | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Get a collection of products that match a given search string within the targeted IG User's Instagram Shop catalog.
         :param catalog_id: The ID of the catalog to search products from, defaults to None
         :type catalog_id: int, optional
         :param q: The search string to match products with, defaults to None
-        :type q: Optional[str], optional
+        :type q: str | None, optional
         :param user_id: The ID of the user to search products from, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type user_id: str, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None

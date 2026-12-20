@@ -1,5 +1,6 @@
-from typing import List, Optional, Union
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.formatters import format_fields
+from pystagram.helpers.protocols import GraphApiNodeProtocol
 from pystagram.components.fields import MediaFields
 from pystagram.components.strtotime import Strtotime
 from pystagram.components.timestamp import Timestamp
@@ -10,20 +11,20 @@ class LiveMedia:
     :param user: An instance of the :class:`User` class.
     :type user: :class:`User`
     """
-    def __init__(self, user: "User"):
+    def __init__(self, user: GraphApiNodeProtocol) -> None:
         """ Initialize the `LiveMedia` node of the Instagram Graph API."""
         self.user = user
 
-    def get(self, user_id: Optional[str] = None, fields: Optional[List[Union[str, MediaFields]]] = None, since: Optional[Union[Timestamp, Strtotime]] = None, until: Optional[Union[Timestamp, Strtotime]] = None, access_token: Optional[str] = None):
+    def get(self, user_id: str | None = None, fields: list[str | MediaFields] | None = None, since: Timestamp | Strtotime | None = None, until: Timestamp | Strtotime | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Get a collection of live video IG Media on an IG User.
         :param user_id: The ID of the user to get live videos from, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type user_id: str, optional
         :param fields: A list of :class:`pystagram.graph_api.components.fields.media_fields.MediaFields` to get from the live videos, defaults to None
-        :type fields: Optional[List[Union[str, MediaFields]]], optional
+        :type fields: list[str | MediaFields] | None, optional
         :param since: The Unix timestamp of the earliest live video to get, defaults to None
-        :type since: Optional[Union[Timestamp, Strtotime]], optional
+        :type since: Timestamp | Strtotime | None, optional
         :param until: The Unix timestamp of the latest live video to get, defaults to None
-        :type until: Optional[Union[Timestamp, Strtotime]], optional
+        :type until: Timestamp | Strtotime | None, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{user-id}/live_videos` endpoint.
@@ -31,7 +32,7 @@ class LiveMedia:
         """
         user_id = user_id or self.user.graph_api.user_id
         params = {
-            "fields": None if fields is None else (fields if isinstance(fields, str) else ",".join(fields)),
+            "fields": format_fields(fields),
             "since": since,
             "until": until,
             "access_token": access_token or self.user.graph_api._access_token,

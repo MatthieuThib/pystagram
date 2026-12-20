@@ -1,5 +1,5 @@
-from typing import List, Optional, Union
-
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import BasicDisplayApiNodeProtocol
 from pystagram.components.scopes import Scopes
 from pystagram.helpers.decorators import alternate_url
 
@@ -9,18 +9,18 @@ class Authorize:
     :param oauth: An instance of the :class:`Oauth` class.
     :type oauth: :class:`Oauth`
     """
-    def __init__(self, oauth: "Oauth"):
+    def __init__(self, oauth: BasicDisplayApiNodeProtocol) -> None:
         """ Initializes the `Authorize` class."""
         self.oauth = oauth
 
     @alternate_url
-    def get(self, redirect_uri: str = None, scope: List[Union[str, Scopes]] = "user_profile", response_type: Optional[str] = "code", state: Optional[str] = None, client_id: Optional[int] = None):
+    def get(self, redirect_uri: str | None = None, scope: list[str | Scopes] | str = "user_profile", response_type: str | None = "code", state: str | None = None, client_id: int | None = None) -> PystagramApiResponse:
         """ Gets the Authorization Window.
         Gets a long-lived user access token from a short-lived user access token.
         :param redirect_uri: The redirect URI used in the initial authorization request.
         :type redirect_uri: str
         :param scope: Permissions to request from the app user. user_profile is required.
-        :type scope: List[Union[str, Scopes]], optional
+        :type scope: list[str | Scopes], optional
         :param response_type: The type of response to request, defaults to "code"
         :type response_type: str, optional
         :param state: A server-specific state value to validate the request, defaults to None

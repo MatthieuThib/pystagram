@@ -1,5 +1,6 @@
-from typing import Optional
-
+from typing import NoReturn
+from pystagram.helpers.api_client import PystagramApiResponse
+from pystagram.helpers.protocols import GraphApiNodeProtocol
 from pystagram.helpers.errors import PystagramApiNotSupportedError
 
 
@@ -8,11 +9,11 @@ class Comments:
     :param media: An instance of the :class:`Media` class.
     :type media: :class:`Media`
     """
-    def __init__(self, media: "Media"):
+    def __init__(self, media: GraphApiNodeProtocol) -> None:
         """ Initialize the `Comments` node of the Instagram Graph API."""
         self.media = media
 
-    def get(self, media_id: str, access_token: Optional[str] = None):
+    def get(self, media_id: str, access_token: str | None = None) -> PystagramApiResponse:
         """ Get comments on an Instagram media.
         :param media_id: The ID of the media to get comments from.
         :type media_id: str
@@ -26,7 +27,7 @@ class Comments:
         }
         return self.media.graph_api.api_request(method="GET", endpoint=f"/{media_id}/comments", params=params)
 
-    def create(self, media_id: str, message: str, access_token: Optional[str] = None):
+    def create(self, media_id: str, message: str, access_token: str | None = None) -> PystagramApiResponse:
         """ Create a comment on an Instagram media.
         :param media_id: The ID of the media to create a comment on.
         :type media_id: str
@@ -43,13 +44,13 @@ class Comments:
         }
         return self.media.graph_api.api_request(method="POST", endpoint=f"/{media_id}/comments", params=params)
 
-    def update(self, *args, **kwargs):
+    def update(self, *args, **kwargs) -> NoReturn:
         """ [Not Supported] Update a comment on an Instagram media.
         :raises InstagramApiNotSupportedError: Comment update is not supported by the Instagram Graph API.
         """
         raise PystagramApiNotSupportedError("Comment update is not supported by the Instagram Graph API.")
 
-    def delete(self, *args, **kwargs):
+    def delete(self, *args, **kwargs) -> NoReturn:
         """ [Not Supported] Delete an Instagram comment on an Instagram media
         :raises InstagramApiNotSupportedError: Comment deletion is not supported by the Instagram Graph API.
         """
