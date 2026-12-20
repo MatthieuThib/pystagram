@@ -8,15 +8,15 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - name: "Set up Python 🐍"
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
-        python-version: "3.8"
+        python-version: "3.10"
     - name: "Install pypa/build 🔧"
       run: python3 -m pip install build --user
     - name: "Build a binary wheel and a source tarball ⚙️"
       run: python3 -m build
     - name: "Save distribution package 💾"
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: python-package-distributions
         path: dist/
