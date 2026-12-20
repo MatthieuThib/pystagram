@@ -1,0 +1,10 @@
+.git
+.gitignore
+.github
+.venv
+__pycache__
+*.py[cod]
+docs
+examples
+dist
+*.tar

@@ -1,12 +1,9 @@
-# Use an official Python runtime as a parent image
-FROM python:3.8-alpine
+ARG PYTHON_VERSION=3.15
+FROM python:${PYTHON_VERSION}-slim
 
 WORKDIR /app
 
-COPY pystagram /app/pystagram
-COPY pyproject.toml /app/pyproject.toml
-COPY LICENSE /app/LICENSE
-COPY README.rst /app/README.rst
+COPY pyproject.toml README.rst LICENSE ./
+COPY pystagram ./pystagram
 
-# Install the library
-RUN python -m pip install .
+RUN python -m pip install --no-cache-dir .
