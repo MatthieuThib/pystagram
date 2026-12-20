@@ -7,7 +7,7 @@ jobs:
     permissions: write-all
     steps:
       - name: "Download Docker image ⬇️"
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: docker-image
       - name: "Load Docker image 💾"
@@ -19,6 +19,10 @@ jobs:
           username: ${{github.actor}}
           password: ${{secrets.GITHUB_TOKEN}}
       - name: "Tag Docker image 🏷"
-        run: docker tag ${{ github.event.repository.name }}:$GITHUB_REF_NAME "ghcr.io/matthieuthib/${{ github.event.repository.name }}:$GITHUB_REF_NAME"
+        run: |
+          docker tag ${{ github.event.repository.name }}:"$GITHUB_REF_NAME" "ghcr.io/matthieuthib/${{ github.event.repository.name }}:$GITHUB_REF_NAME"
+          docker tag ${{ github.event.repository.name }}:"$GITHUB_REF_NAME" "ghcr.io/matthieuthib/${{ github.event.repository.name }}:latest"
       - name: "Push to GitHub Container Registry 🚀"
-        run: docker push "ghcr.io/matthieuthib/${{ github.event.repository.name }}:$GITHUB_REF_NAME"
+        run: |
+          docker push "ghcr.io/matthieuthib/${{ github.event.repository.name }}:$GITHUB_REF_NAME"
+          docker push "ghcr.io/matthieuthib/${{ github.event.repository.name }}:latest"

@@ -18,7 +18,7 @@ jobs:
       - name: "Save image 💾"
         run: docker save --output "${{ github.event.repository.name }}.tar" ${{ github.event.repository.name }}:"$GIT_TAG"
       - name: "Upload image 📤"
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: docker-image
           path: "${{ github.event.repository.name }}.tar"
