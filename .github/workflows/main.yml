@@ -22,12 +22,6 @@ jobs:
     needs:
       - call-workflow-build-dist
 
-  call-workflow-publish-to-pypi:
-    name: "Publish distribution to PyPI 📦"
-    uses: ./.github/workflows/publish-to-pypi.yml
-    needs:
-      - call-workflow-build-dist
-
   call-workflow-build-image:
     name: "Build Docker image 🐳"
     uses: ./.github/workflows/build-image.yml
