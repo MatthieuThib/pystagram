@@ -8,10 +8,10 @@ from pystagram.graph_api.endpoints.media.collaborators import Collaborators
 from pystagram.graph_api.endpoints.media.comments import Comments
 from pystagram.graph_api.endpoints.media.insights import Insights
 from pystagram.graph_api.endpoints.media.product_tags import ProductTags
-from pystagram.helpers.errors import (
-    PystagramApiEndpointError,
-    PystagramApiNotSupportedError,
-)
+from pystagram.graph_api.endpoints.media.poll_attachment import PollAttachment
+from pystagram.graph_api.endpoints.media.prompt_response import PromptResponse
+from pystagram.helpers.decorators import facebook_login_only
+from pystagram.helpers.errors import PystagramApiEndpointError
 
 
 class Media:
@@ -27,7 +27,7 @@ class Media:
         """ Get fields and edges on an Instagram media.
         :param media_id: The ID of the media to get fields and edges from.
         :type media_id: str
-        :param fields: A list of :class:`pystagram.graph_api.components.fields.media_fields.MediaFields` to get from the media, defaults to None
+        :param fields: A list of :class:`pystagram.components.fields.media_fields.MediaFields` to get from the media, defaults to None
         :type fields: list[str | MediaFields] | None, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional
@@ -42,7 +42,7 @@ class Media:
 
     def create(self, *args, **kwargs) -> NoReturn:
         """ [Not Supported] Create an Instagram Media.
-        :raises InstagramApiEndpointError: Media creation is only supported by the User Media node
+        :raises PystagramApiEndpointError: Media creation is only supported by the User Media node
         """
         raise PystagramApiEndpointError(
             "Media creation is only supported by the User Media node, "
@@ -65,20 +65,30 @@ class Media:
         }
         return self.graph_api.api_request(method="POST", endpoint=f"/{media_id}", params=params)
 
-    def delete(self) -> NoReturn:
-        """ [Not Supported] Delete an Instagram Media.
-        :raises InstagramApiNotSupportedError: Instagram media deletion is not supported by the Instagram Graph API.
+    @facebook_login_only
+    def delete(self, media_id: str, access_token: str | None = None) -> PystagramApiResponse:
+        """ Delete a post, a story, a reel or a whole carousel. Requires the `instagram_manage_contents` permission.
+        :param media_id: The ID of the media to delete. The media of a carousel cannot be deleted individually.
+        :type media_id: str
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :type access_token: str, optional
+        :return: The response from the `DELETE /{media-id}` endpoint.
+        :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
         """
-        raise PystagramApiNotSupportedError("Media deletion is not supported by the Instagram Graph API")
+        params = {
+            "access_token": access_token or self.graph_api._access_token,
+        }
+        return self.graph_api.api_request(method="DELETE", endpoint=f"/{media_id}", params=params)
 
     @property
     def children(self) -> Children:
-        """ The ``Children` node of the Instagram Graph API.
+        """ The `Children` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.media.children.Children` class for more information.
         """
         return Children(self)
 
     @property
+    @facebook_login_only
     def collaborators(self) -> Collaborators:
         """ The `Collaborators` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.media.collaborators.Collaborators` class for more information.
@@ -100,8 +110,25 @@ class Media:
         return Insights(self)
 
     @property
+    @facebook_login_only
     def product_tags(self) -> ProductTags:
         """ The `ProductTags` node of the Instagram Graph API.
         See the :class:`pystagram.graph_api.endpoints.media.product_tags.ProductTags` class for more information.
         """
         return ProductTags(self)
+
+    @property
+    @facebook_login_only
+    def poll_attachment(self) -> PollAttachment:
+        """ The `PollAttachment` node of the Instagram Graph API.
+        See the :class:`pystagram.graph_api.endpoints.media.poll_attachment.PollAttachment` class for more information.
+        """
+        return PollAttachment(self)
+
+    @property
+    @facebook_login_only
+    def prompt_response(self) -> PromptResponse:
+        """ The `PromptResponse` node of the Instagram Graph API.
+        See the :class:`pystagram.graph_api.endpoints.media.prompt_response.PromptResponse` class for more information.
+        """
+        return PromptResponse(self)

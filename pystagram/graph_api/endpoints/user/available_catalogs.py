@@ -17,7 +17,7 @@ class AvailableCatalogs:
         """ Get the product catalog in an IG User's Instagram Shop.
         :param user_id: The ID of the user to get available catalogs from, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type user_id: str, optional
-        :param fields: A list of :class:`pystagram.graph_api.components.fields.catalog_fields.CatalogFields` to get from the available catalogs, defaults to None
+        :param fields: A list of :class:`pystagram.components.fields.catalog_fields.CatalogFields` to get from the available catalogs, defaults to None
         :type fields: list[str | CatalogFields] | None, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional

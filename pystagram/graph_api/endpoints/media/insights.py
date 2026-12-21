@@ -1,6 +1,8 @@
+from collections.abc import Sequence
+
 from pystagram.helpers.api_client import PystagramApiResponse
 from pystagram.components.breakdown import Breakdown
-from pystagram.components.metrics import InsightMetrics
+from pystagram.components.metrics import MediaMetrics, ReelMetrics, StoryMetrics
 from pystagram.helpers.formatters import enum_value, format_values
 from pystagram.helpers.protocols import GraphApiNodeProtocol
 
@@ -14,13 +16,13 @@ class Insights:
         """ Initialize the `Insights` node of the Instagram Graph API."""
         self.media = media
 
-    def get(self, media_id: str, metrics: list[InsightMetrics] | None = None, breakdown: Breakdown | None = None, access_token: str | None = None) -> PystagramApiResponse:
+    def get(self, media_id: str, metrics: Sequence[str | MediaMetrics | ReelMetrics | StoryMetrics], breakdown: Breakdown | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Get insights data on an Instagram media.
         :param media_id: The ID of the media to get insights data from.
         :type media_id: str
-        :param metrics: A list of :class:`pystagram.graph_api.components.metrics.insight_metrics.InsightMetrics` to get from the media, defaults to None
-        :type metrics: list[InsightMetrics] | None, optional
-        :param breakdown: The breakdown of the insights data, defaults to None
+        :param metrics: The metrics to get, which depend on the type of the media, see :mod:`pystagram.components.metrics`
+        :type metrics: Sequence[str | MediaMetrics | ReelMetrics | StoryMetrics]
+        :param breakdown: The breakdown of the insights data, only for the `navigation` and `profile_activity` metrics, defaults to None
         :type breakdown: Breakdown | None, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional
@@ -28,7 +30,7 @@ class Insights:
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
         """
         params = {
-            "metric": format_values(metrics) if metrics is not None else None,
+            "metric": format_values(metrics),
             "breakdown": enum_value(breakdown),
             "access_token": access_token or self.media.graph_api._access_token,
         }

@@ -1,42 +1,55 @@
 """
 **Instagram Graph API**
-The `Instagram Graph API <https://developers.facebook.com/docs/instagram-api>`_ allows users of your app to access data
-in their `Instagram Business <https://business.instagram.com/>`_ and `Instagram Creator <https://help.instagram.com/2358103564437429>`_ accounts.
+The `Instagram Graph API <https://developers.facebook.com/documentation/instagram-platform/overview>`_ allows users of your app
+to access data in their Instagram professional accounts (Business and Creator).
 The API can be used to get and publish their media, manage and reply to comments on their media,
-identify media where they have been @mentioned by components Instagram users, find hashtagged media,
-and get basic metadata and metrics about components Instagram Businesses and Creators.
+identify media where they have been @mentioned by other Instagram users, find hashtagged media,
+and get basic metadata and metrics about other Instagram professional accounts.
 """
 
-
-from pystagram.components.fields import AccountFields
+from pystagram.components.fields import AccountFields, UserFields
 from pystagram.graph_api.endpoints import (
     Comment,
     Container,
     Hashtag,
     HashtagSearch,
+    IgAudio,
     Me,
     Media,
     Oauth,
     User,
 )
 from pystagram.helpers.api_client import PystagramBaseApiClient
+from pystagram.helpers.errors import PystagramApiError, PystagramPermissionError
 
 
 class PystagramGraphApi(PystagramBaseApiClient):
-    """ Client for making requests to the Instagram Graph API.
-    It extends the :class:`pystagram.helpers.api_client.base_api_client.InstagramBaseApiClient` class.
-    :param app_id: The app ID of the Instagram app.
-    :type app_id: int    :param app_secret: The app secret of the Instagram app.
-    :type app_secret: str    :param access_token: The access token of the Instagram app, defaults to None
-    :type access_token: str, optional    :param base_uri: The base URL of the Instagram Graph API, defaults to BASE_URI
-    :type base_uri: str, optional    :param api_version: The version of the Instagram Graph API, defaults to API_VERSION
+    """ Client for making requests to the Instagram Graph API, with Facebook Login or Unified Login.
+    It extends the :class:`pystagram.helpers.api_client.base_api_client.PystagramBaseApiClient` class.
+    For Instagram Login, see :class:`pystagram.instagram_api.instagram_api.PystagramInstagramApi`.
+
+    :param app_id: The app ID of the Meta app.
+    :type app_id: int
+    :param app_secret: The app secret of the Meta app.
+    :type app_secret: str
+    :param access_token: The access token of the app user, defaults to None
+    :type access_token: str, optional
+    :param base_uri: The host of the Instagram Graph API, defaults to BASE_URI
+    :type base_uri: str, optional
+    :param api_version: The version of the Instagram Graph API, defaults to API_VERSION
     :type api_version: str, optional
+    :param user_id: The ID of the Instagram professional account, looked up on first use if None, defaults to None
+    :type user_id: str, optional
+    :param timeout: Seconds to wait for the API to answer, None to wait forever, defaults to 30
+    :type timeout: float, optional
     """
 
     BASE_URI: str = "graph.facebook.com"
-    """ The base URI of the Instagram Graph API."""
-    API_VERSION: str = "v18.0"
+    """ The host of the Instagram Graph API."""
+    API_VERSION: str = "v27.0"
     """ The version of the Instagram Graph API."""
+    INSTAGRAM_LOGIN: bool = False
+    """ Whether the client uses Instagram Login, which does not support every endpoint."""
 
     MAX_PAGES: int | None = None
     """ The maximum number of pages to get from paginated endpoints, defaults to None (no limit)."""
@@ -46,37 +59,52 @@ class PystagramGraphApi(PystagramBaseApiClient):
         app_id: int,
         app_secret: str,
         access_token: str | None = None,
-        base_uri: str | None = BASE_URI,
-        api_version: str | None = API_VERSION,
+        base_uri: str = BASE_URI,
+        api_version: str = API_VERSION,
+        user_id: str | None = None,
+        timeout: float | None = PystagramBaseApiClient.TIMEOUT,
     ) -> None:
         """ Initialize the Instagram Graph API client."""
-        super().__init__(base_url=f"https://{base_uri}/{api_version}")
+        super().__init__(base_url=f"https://{base_uri}/{api_version}", timeout=timeout)
         self.app_id = app_id
         self.app_secret = app_secret
+        self.api_version = api_version
         self._access_token = access_token
-        self._user_id: str | None = None
+        self._user_id = user_id
 
     def get_user_id(self) -> str:
-        """ Get the user ID of the Instagram user.
+        """ Look up the ID of the Instagram professional account the access token gives access to.
+        Uses the first Facebook Page linked to an Instagram account (Facebook Login),
+        then the first Instagram account assigned to the system user (Unified Login).
 
-        :return: The user ID of the Instagram user.
+        :return: The ID of the Instagram professional account.
         :rtype: str
+        :raises PystagramApiError: The access token gives access to no Instagram account.
         """
-        accounts = self.me.accounts.get(
-            fields=[AccountFields.INSTAGRAM_BUSINESS_ACCOUNT],
-            access_token=self._access_token,
-        ).data.get("data", [])
-        if not accounts:
-            return ""
-        account = accounts[0].get(AccountFields.INSTAGRAM_BUSINESS_ACCOUNT, {})
-        return str(account.get(AccountFields.ID, ""))
+        try:
+            pages = self.me.accounts.get(fields=[AccountFields.INSTAGRAM_BUSINESS_ACCOUNT]).data.get("data", [])
+        except PystagramPermissionError:
+            # Unified Login does not grant the permissions on Facebook Pages.
+            pages = []
+        for page in pages:
+            account_id = page.get(AccountFields.INSTAGRAM_BUSINESS_ACCOUNT.value, {}).get("id")
+            if account_id:
+                return str(account_id)
+
+        accounts = self.me.assigned_instagram_accounts.get(fields=[UserFields.ID]).data.get("data", [])
+        if accounts:
+            return str(accounts[0]["id"])
+        raise PystagramApiError(
+            "No Instagram professional account found for this access token, "
+            "check its permissions or pass `user_id` to the client."
+        )
 
     @property
     def user_id(self) -> str:
-        """ The user ID of the Instagram user.
-        The user id is fetched from the Instagram Graph API if it is not already set.
-        """
-        return self._user_id or self.get_user_id()
+        """ The ID of the Instagram professional account, looked up once if it was not given to the client."""
+        if self._user_id is None:
+            self._user_id = self.get_user_id()
+        return self._user_id
 
     @property
     def oauth(self) -> Oauth:
@@ -133,3 +161,10 @@ class PystagramGraphApi(PystagramBaseApiClient):
         See the :class:`pystagram.graph_api.endpoints.user.user.User` class for additional details.
         """
         return User(self)
+
+    @property
+    def ig_audio(self) -> IgAudio:
+        """ The `IgAudio` node of the Instagram Graph API.
+        See the :class:`pystagram.graph_api.endpoints.ig_audio.ig_audio.IgAudio` class for additional details.
+        """
+        return IgAudio(self)

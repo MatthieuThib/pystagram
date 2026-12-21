@@ -9,3 +9,5 @@ class ContainerFields(Fields):
     ID = "id"
     STATUS = "status"
     STATUS_CODE = "status_code"
+    # Progress of a resumable upload.
+    VIDEO_STATUS = "video_status"

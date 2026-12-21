@@ -19,7 +19,7 @@ class ContentPublishingLimit:
         """ Get the number of times an IG User has published and IG Container within a given time period.
         :param user_id: The ID of the user to get the content publishing limit from, inferred from the `User` instance if None, defaults to None
         :type user_id: str, optional
-        :param fields: A list of :class:`pystagram.graph_api.components.fields.publishing_limit_fields.PublishingLimitFields` to get from the user, defaults to None
+        :param fields: A list of :class:`pystagram.components.fields.publishing_limit_fields.PublishingLimitFields` to get from the user, defaults to None
         :type fields: list[str | PublishingLimitFields] | None, optional
         :param since: The start time to get the content publishing limit from, defaults to None
         :type since: Timestamp | Strtotime | None, optional

@@ -30,7 +30,7 @@ class ProductTags:
         """ Create product tags on an existing Instagram Media.
         :param media_id: The ID of the media to create product tags on.
         :type media_id: str
-        :param product_tags: A list of :class:`pystagram.graph_api.components.tags.product_tag.ProductTag` objects to create on the media.
+        :param product_tags: A list of :class:`pystagram.components.tags.product_tag.ProductTag` objects to create on the media.
         :type product_tags: list[ProductTag]
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional
@@ -51,7 +51,7 @@ class ProductTags:
         """ Delete product tags on an existing Instagram Media.
         :param media_id: The ID of the media to delete product tags from.
         :type media_id: str
-        :param product_tags: A list of :class:`pystagram.graph_api.components.tags.product_tag.ProductTag` objects to delete from the media.
+        :param product_tags: A list of :class:`pystagram.components.tags.product_tag.ProductTag` objects to delete from the media.
         :type product_tags: list[ProductTag]
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional

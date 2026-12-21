@@ -20,7 +20,7 @@ class Comment:
         """ Get fields and edges on an Instagram comment.
         :param comment_id: The ID of the Instagram comment.
         :type comment_id: str
-        :param fields: A list of :class:`pystagram.graph_api.components.fields.comment_fields.CommentFields` to get from the Comment node, defaults to None
+        :param fields: A list of :class:`pystagram.components.fields.comment_fields.CommentFields` to get from the Comment node, defaults to None
         :type fields: list[str | CommentFields] | None, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional
@@ -35,7 +35,7 @@ class Comment:
 
     def create(self, *args, **kwargs) -> NoReturn:
         """ [Not Supported] Create an Instagram comment.
-        :raises InstagramApiNotSupportedError: Comment creation is not supported by the Instagram Graph API.
+        :raises PystagramApiNotSupportedError: Comment creation is not supported by the Instagram Graph API.
         """
         raise PystagramApiNotSupportedError("Comment creation is not supported by the Instagram Graph API.")
 

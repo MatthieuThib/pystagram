@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pystagram"
-version = "1.2.3"
+version = "2.0.0"
 authors = [
   { name="Matthieu THIBAUT", email="matthieu_thibaut@icloud.com" },
 ]
@@ -39,7 +39,7 @@ keywords = [
     "pystagram",
     "instagram-api",
     "graph-api",
-    "basic-display-api",
+    "instagram-login",
 ]
 dependencies = [
     "requests>=2.32.4",
@@ -69,3 +69,6 @@ python-version = "3.14"
 
 [tool.ty.src]
 include = ["pystagram", "examples"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

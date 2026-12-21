@@ -1,10 +1,5 @@
-import builtins
-from abc import ABC, abstractmethod
-from typing import Any
+from pystagram.components.base_component import BaseComponent
 
 
-class Tag(ABC):
+class Tag(BaseComponent):
     """ Abstract class for an Instagram Tag."""
-    @abstractmethod
-    def dict(self) -> builtins.dict[str, Any]:
-        pass

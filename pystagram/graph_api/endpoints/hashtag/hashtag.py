@@ -19,7 +19,7 @@ class Hashtag:
         """ Get fields and edges on an Instagram hashtag.
         :param hashtag_id: The ID of the hashtag to get fields and edges from.
         :type hashtag_id: str
-        :param fields: A list of :class:`pystagram.graph_api.components.fields.hashtag_fields.HashtagFields` to get from the hashtag, defaults to None
+        :param fields: A list of :class:`pystagram.components.fields.hashtag_fields.HashtagFields` to get from the hashtag, defaults to None
         :type fields: list[str | HashtagFields] | None, optional
         :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type access_token: str, optional

@@ -17,7 +17,7 @@ class BusinessDiscovery:
         """ Get data about another Instagram Business or Creator Instagram User.
         :param username: The username of the Instagram Business or Creator Instagram User.
         :type username: str
-        :param fields: A list of :class:`pystagram.graph_api.components.fields.user_fields.UserFields` to get from the user, defaults to None
+        :param fields: A list of :class:`pystagram.components.fields.user_fields.UserFields` to get from the user, defaults to None
         :type fields: list[str | UserFields] | None, optional
         :param user_id: The ID of the user to get fields and edges from, inferred from the `PystagramGraphApi` instance if None, defaults to None
         :type user_id: str, optional
@@ -28,9 +28,9 @@ class BusinessDiscovery:
         """
         user_id = user_id or self.user.graph_api.user_id
         username = username.replace("@", "")
-        user_fields = format_fields(fields) or ""
+        user_fields = f"{{{format_fields(fields)}}}" if fields else ""
         params = {
-            "fields": f"business_discovery.username({username}){{{user_fields}}}",
+            "fields": f"business_discovery.username({username}){user_fields}",
             "access_token": access_token or self.user.graph_api._access_token,
         }
         return self.user.graph_api.api_request(method="GET", endpoint=f"/{user_id}", params=params)
