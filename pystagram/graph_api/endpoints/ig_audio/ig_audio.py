@@ -1,15 +1,15 @@
 from pystagram.components.audio import AudioType
 from pystagram.helpers.api_client import PystagramApiResponse
 from pystagram.helpers.formatters import enum_value
-from pystagram.helpers.protocols import PystagramGraphApiProtocol
+from pystagram.helpers.protocols import PystagramApiClientProtocol
 
 
 class IgAudio:
     """ The `IgAudio` node of the Instagram Graph API.
-    :param graph_api: An instance of the :class:`PystagramGraphApi` class.
-    :type graph_api: :class:`PystagramGraphApi`
+    :param graph_api: An instance of the :class:`PystagramClient` class.
+    :type graph_api: :class:`PystagramClient`
     """
-    def __init__(self, graph_api: PystagramGraphApiProtocol) -> None:
+    def __init__(self, graph_api: PystagramApiClientProtocol) -> None:
         """ Initialize the `IgAudio` node of the Instagram Graph API."""
         self.graph_api = graph_api
 
@@ -17,9 +17,9 @@ class IgAudio:
         """ Get the metadata of an audio.
         :param audio_id: The ID of the audio.
         :type audio_id: str
-        :param user_id: The ID of the Instagram user performing the query, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the Instagram user performing the query, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{audio-id}` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
@@ -37,9 +37,9 @@ class IgAudio:
         :type audio_type: AudioType
         :param search_query: The keywords to search for, None to get trending audios, defaults to None
         :type search_query: str, optional
-        :param user_id: The ID of the Instagram user performing the query, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the Instagram user performing the query, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /ig_audio` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

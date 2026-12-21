@@ -1,7 +1,7 @@
 from pystagram.helpers.api_client import PystagramApiResponse
 from pystagram.helpers.decorators import facebook_login_only
 from pystagram.helpers.formatters import format_fields
-from pystagram.helpers.protocols import PystagramGraphApiProtocol
+from pystagram.helpers.protocols import PystagramApiClientProtocol
 from pystagram.components.fields import UserFields
 from pystagram.graph_api.endpoints.user.available_catalogs import AvailableCatalogs
 from pystagram.graph_api.endpoints.user.business_discovery import BusinessDiscovery
@@ -26,20 +26,20 @@ from pystagram.graph_api.endpoints.user.tags import Tags
 
 class User:
     """ The `User` node of the Instagram Graph API.
-    :param graph_api: An instance of the :class:`PystagramGraphApi` class.
-    :type graph_api: :class:`PystagramGraphApi`
+    :param graph_api: An instance of the :class:`PystagramClient` class.
+    :type graph_api: :class:`PystagramClient`
     """
-    def __init__(self, graph_api: PystagramGraphApiProtocol) -> None:
+    def __init__(self, graph_api: PystagramApiClientProtocol) -> None:
         """ Initialize the `User` node of the Instagram Graph API."""
         self.graph_api = graph_api
 
     def get(self, user_id: str | None = None, fields: list[str | UserFields] | None = None, access_token: str | None = None) -> PystagramApiResponse:
         """ Get fields and edges on an Instagram Business or Creator Account.
-        :param user_id: The ID of the user to get fields and edges from, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the user to get fields and edges from, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
         :param fields: A list of :class:`pystagram.components.fields.user_fields.UserFields` to get from the user, defaults to None
         :type fields: list[str | UserFields] | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{user-id}` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

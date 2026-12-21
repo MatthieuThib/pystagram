@@ -1,2 +1,4 @@
-from .graph_api.graph_api import PystagramGraphApi
-from .instagram_api.instagram_api import PystagramInstagramApi
+# Imported first: `client` needs the endpoints of the `graph_api` package, which itself needs `client`.
+from .graph_api import PystagramGraphApi  # ty: ignore[deprecated]
+from .client import PystagramClient
+from .flows import AccessTokenFlow, ApiHost, FacebookLoginFlow, InstagramLoginFlow, UnifiedLoginFlow

@@ -15,11 +15,11 @@ class Tags:
 
     def get(self, user_id: str | None = None, fields: list[str | MediaFields] | None = None, access_token: str | None = None, limit: int | None = None, after: str | None = None) -> PystagramApiResponse:
         """ Get a collection of Instagram Media objects in which an Instagram User has been tagged by another Instagram user.
-        :param user_id: The ID of the user to get tagged media from, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the user to get tagged media from, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
         :param fields: A list of :class:`pystagram.components.fields.media_fields.MediaFields` to get from the tagged media, defaults to None
         :type fields: list[str | MediaFields] | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :param limit: The number of results to get per page, defaults to None
         :type limit: int, optional

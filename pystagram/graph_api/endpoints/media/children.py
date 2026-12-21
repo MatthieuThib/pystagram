@@ -16,7 +16,7 @@ class Children:
         """ Get a list of Instagram Media objects on an Instagram album Media object.
         :param media_id: The ID of the media to get children from.
         :type media_id: str
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :param fields: A list of :class:`pystagram.components.fields.MediaFields` to get, defaults to None
         :type fields: list[str | MediaFields] | None, optional

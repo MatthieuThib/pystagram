@@ -1,7 +1,7 @@
 from typing import NoReturn
 from pystagram.helpers.api_client import PystagramApiResponse
 from pystagram.helpers.formatters import format_fields
-from pystagram.helpers.protocols import PystagramGraphApiProtocol
+from pystagram.helpers.protocols import PystagramApiClientProtocol
 from pystagram.components.fields import CommentFields
 from pystagram.graph_api.endpoints.comment.replies import Replies
 from pystagram.helpers.errors import PystagramApiNotSupportedError
@@ -9,10 +9,10 @@ from pystagram.helpers.errors import PystagramApiNotSupportedError
 
 class Comment:
     """ The `Comment` node of the Instagram Graph API.
-    :param graph_api: An instance of the :class:`PystagramGraphApi` class.
-    :type graph_api: :class:`PystagramGraphApi`
+    :param graph_api: An instance of the :class:`PystagramClient` class.
+    :type graph_api: :class:`PystagramClient`
     """
-    def __init__(self, graph_api: PystagramGraphApiProtocol) -> None:
+    def __init__(self, graph_api: PystagramApiClientProtocol) -> None:
         """ Initialize the `Comment` node of the Instagram Graph API."""
         self.graph_api = graph_api
 
@@ -22,7 +22,7 @@ class Comment:
         :type comment_id: str
         :param fields: A list of :class:`pystagram.components.fields.comment_fields.CommentFields` to get from the Comment node, defaults to None
         :type fields: list[str | CommentFields] | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{comment-id}` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
@@ -45,7 +45,7 @@ class Comment:
         :type comment_id: str
         :param hide: Whether to hide the comment, defaults to False
         :type hide: bool | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `POST /{comment-id}` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
@@ -60,7 +60,7 @@ class Comment:
         """ Delete an Instagram comment.
         :param comment_id: The ID of the Instagram comment to delete.
         :type comment_id: str
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `DELETE /{comment-id}` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

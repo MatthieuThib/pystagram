@@ -1,6 +1,6 @@
 from pystagram.helpers.api_client import PystagramApiResponse
 from pystagram.helpers.formatters import format_fields
-from pystagram.helpers.protocols import PystagramGraphApiProtocol
+from pystagram.helpers.protocols import PystagramApiClientProtocol
 from pystagram.components.fields import HashtagFields
 from pystagram.graph_api.endpoints.hashtag.recent_media import RecentMedia
 from pystagram.graph_api.endpoints.hashtag.top_media import TopMedia
@@ -8,10 +8,10 @@ from pystagram.graph_api.endpoints.hashtag.top_media import TopMedia
 
 class Hashtag:
     """ The `Hashtag` node of the Instagram Graph API.
-    :param graph_api: An instance of the :class:`PystagramGraphApi` class.
-    :type graph_api: :class:`PystagramGraphApi`
+    :param graph_api: An instance of the :class:`PystagramClient` class.
+    :type graph_api: :class:`PystagramClient`
     """
-    def __init__(self, graph_api: PystagramGraphApiProtocol) -> None:
+    def __init__(self, graph_api: PystagramApiClientProtocol) -> None:
         """ Initialize the `Hashtag` node of the Instagram Graph API."""
         self.graph_api = graph_api
 
@@ -21,7 +21,7 @@ class Hashtag:
         :type hashtag_id: str
         :param fields: A list of :class:`pystagram.components.fields.hashtag_fields.HashtagFields` to get from the hashtag, defaults to None
         :type fields: list[str | HashtagFields] | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{hashtag-id}` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

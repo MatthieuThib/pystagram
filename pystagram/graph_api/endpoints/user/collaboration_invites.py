@@ -19,9 +19,9 @@ class CollaborationInvites:
         :type after: str | None, optional
         :param before: The cursor to get the previous page of results, defaults to None
         :type before: str | None, optional
-        :param user_id: The ID of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{user-id}/collaboration_invites` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
@@ -41,9 +41,9 @@ class CollaborationInvites:
         :type media_id: str
         :param accept: Whether to accept or decline the invite
         :type accept: bool
-        :param user_id: The ID of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `POST /{user-id}/collaboration_invites` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

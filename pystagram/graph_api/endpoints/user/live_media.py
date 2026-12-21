@@ -17,7 +17,7 @@ class LiveMedia:
 
     def get(self, user_id: str | None = None, fields: list[str | MediaFields] | None = None, since: Timestamp | Strtotime | None = None, until: Timestamp | Strtotime | None = None, access_token: str | None = None, limit: int | None = None, after: str | None = None, before: str | None = None) -> PystagramApiResponse:
         """ Get a collection of live video IG Media on an IG User.
-        :param user_id: The ID of the user to get live videos from, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the user to get live videos from, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
         :param fields: A list of :class:`pystagram.components.fields.media_fields.MediaFields` to get from the live videos, defaults to None
         :type fields: list[str | MediaFields] | None, optional
@@ -25,7 +25,7 @@ class LiveMedia:
         :type since: Timestamp | Strtotime | None, optional
         :param until: The Unix timestamp of the latest live video to get, defaults to None
         :type until: Timestamp | Strtotime | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :param limit: The number of results to get per page, defaults to None
         :type limit: int, optional

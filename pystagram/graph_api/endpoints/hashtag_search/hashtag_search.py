@@ -1,12 +1,12 @@
 from pystagram.helpers.api_client import PystagramApiResponse
-from pystagram.helpers.protocols import PystagramGraphApiProtocol
+from pystagram.helpers.protocols import PystagramApiClientProtocol
 
 class HashtagSearch:
     """ The `HashtagSearch` node of the Instagram Graph API.
-    :param graph_api: An instance of the :class:`PystagramGraphApi` class.
-    :type graph_api: :class:`PystagramGraphApi`
+    :param graph_api: An instance of the :class:`PystagramClient` class.
+    :type graph_api: :class:`PystagramClient`
     """
-    def __init__(self, graph_api: PystagramGraphApiProtocol) -> None:
+    def __init__(self, graph_api: PystagramApiClientProtocol) -> None:
         """ Initialize the `HashtagSearch` node of the Instagram Graph API."""
         self.graph_api = graph_api
 
@@ -14,9 +14,9 @@ class HashtagSearch:
         """ Get the id of an Instagram hashtag. IDs are both static and global (i.e, the ID for #bluebottle will always be 17843857450040591 for all apps and all app users).
         :param q: The hashtag to search for.
         :type q: str
-        :param user_id: The ID of the Instagram user to get recent media from, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the Instagram user to get recent media from, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /hashtag_search` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

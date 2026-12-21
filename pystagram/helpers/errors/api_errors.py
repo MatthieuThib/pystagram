@@ -29,6 +29,10 @@ class PystagramApiRequestError(PystagramApiError, HTTPError):
         self.fbtrace_id: str | None = self.error.get("fbtrace_id")
         super().__init__(str(self.error), response=response)
 
+    def __reduce__(self) -> tuple[Any, ...]:
+        """ Pickle the arguments of the constructor instead of the message."""
+        return type(self), (self.error, self.response), self.__dict__
+
 
 class PystagramOAuthError(PystagramApiRequestError):
     """ The access token is missing, invalid or expired."""
@@ -75,3 +79,11 @@ def build_api_error(error: dict[str, Any], response: Response | None = None, met
     if isinstance(code, int) and (code == 10 or 200 <= code <= 299):
         return PystagramPermissionError(error, response)
     return PystagramApiRequestError(error, response)
+
+
+def is_temporary_error(error: PystagramApiError) -> bool:
+    """ Tell whether the same request may succeed later: network failure, timeout or internal error of the API."""
+    if isinstance(error, PystagramApiRequestError):
+        return error.is_transient or (error.response is not None and error.response.status_code >= 500)
+    # The subclasses other than timeouts are raised before any request is sent.
+    return isinstance(error, PystagramApiTimeoutError) or type(error) is PystagramApiError

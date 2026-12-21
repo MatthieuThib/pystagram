@@ -1,4 +1,4 @@
-from pystagram.helpers.protocols import PystagramGraphApiProtocol
+from pystagram.helpers.protocols import OauthClientProtocol
 from pystagram.graph_api.endpoints.oauth.access_token import AccessToken
 
 
@@ -7,7 +7,7 @@ class Oauth:
     :param graph_api: An instance of the :class:`PystagramGraphApi` class.
     :type graph_api: :class:`PystagramGraphApi`
     """
-    def __init__(self, graph_api: PystagramGraphApiProtocol) -> None:
+    def __init__(self, graph_api: OauthClientProtocol) -> None:
         """ Initializes the `Oauth` class."""
         self.graph_api = graph_api
 

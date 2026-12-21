@@ -17,11 +17,11 @@ class RecentMedia:
         """ Get a list of the most recently published photo and video Instagram Media objects published with a specific hashtag.
         :param hashtag_id: The ID of the hashtag to get recent media from.
         :type hashtag_id: str
-        :param user_id: The ID of the Instagram user performing the query, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the Instagram user performing the query, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
         :param fields: A list of :class:`pystagram.components.fields.media_fields.MediaFields` to get from the recent media, defaults to None
         :type fields: list[str | MediaFields] | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :param limit: The number of results to get per page, defaults to None
         :type limit: int, optional

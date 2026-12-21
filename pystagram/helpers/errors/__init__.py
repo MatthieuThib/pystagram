@@ -2,6 +2,7 @@ from .pystagram_errors import (
     PystagramApiEndpointError,
     PystagramApiError,
     PystagramApiNotSupportedError,
+    PystagramAuthenticationRequiredError,
     PystagramLoginNotSupportedError,
 )
 from .api_errors import (
@@ -12,4 +13,5 @@ from .api_errors import (
     PystagramPublishingError,
     PystagramRateLimitError,
     build_api_error,
+    is_temporary_error,
 )

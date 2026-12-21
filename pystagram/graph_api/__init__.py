@@ -1,1 +1,1 @@
-from .graph_api import PystagramGraphApi
+from .graph_api import PystagramGraphApi  # ty: ignore[deprecated]

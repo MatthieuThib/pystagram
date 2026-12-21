@@ -8,6 +8,7 @@ from pystagram.helpers.errors import (
     PystagramApiError,
     PystagramApiRequestError,
     PystagramApiTimeoutError,
+    PystagramAuthenticationRequiredError,
     PystagramOAuthError,
     build_api_error,
 )
@@ -59,15 +60,20 @@ class PystagramBaseApiClient:
         :type timeout: float | None, optional
         :return: The response of the API.
         :rtype: PystagramApiResponse
+        :raises PystagramAuthenticationRequiredError: The client has no access token.
         :raises PystagramApiTimeoutError: The API did not answer in time.
         :raises PystagramApiRequestError: The API answered with an error.
         :raises PystagramApiError: The API could not be reached, or its answer is not JSON.
         """
+        if "access_token" in params and not params["access_token"]:
+            raise PystagramAuthenticationRequiredError()
         encoded = encode_params(params)
         in_body = method.upper() == "POST" and body is None
+        url = (base_url or self.base_url) + endpoint
+        failure: PystagramApiError | None = None
         try:
             response = request(
-                url=(base_url or self.base_url) + endpoint,
+                url=url,
                 method=method,
                 params=None if in_body else encoded,
                 data=encoded if in_body else body,
@@ -75,12 +81,24 @@ class PystagramBaseApiClient:
                 timeout=self.timeout if timeout is None else timeout,
             )
         except Timeout as err:
-            raise PystagramApiTimeoutError(str(err)) from err
+            failure = PystagramApiTimeoutError(self._describe_failure(err, method, url))
         except RequestException as err:
-            raise PystagramApiError(err) from err
+            failure = PystagramApiError(self._describe_failure(err, method, url))
+        if failure is not None:
+            # Raised out of the `except` blocks: the original exception holds the secrets of the request, and would be
+            # kept in `__context__` even with `from None`.
+            raise failure
 
         self._raise_for_error(response, method)
         return PystagramApiResponse(response)
+
+    @staticmethod
+    def _describe_failure(err: RequestException, method: str, url: str) -> str:
+        """ Describe a network failure without its message, which may contain access tokens and the app secret."""
+        # Connection errors wrap the exception of urllib3 telling what went wrong, such as `NameResolutionError`.
+        reason = getattr(err.args[0], "reason", None) if err.args else None
+        cause = f"{type(err).__name__}, {type(reason).__name__}" if reason is not None else type(err).__name__
+        return f"{method} {url} failed ({cause})"
 
     @staticmethod
     def _raise_for_error(response: Response, method: str) -> None:

@@ -3,28 +3,28 @@ import time
 from typing import IO, NoReturn
 from pystagram.helpers.api_client import PystagramApiResponse
 from pystagram.helpers.formatters import format_fields
-from pystagram.helpers.protocols import PystagramGraphApiProtocol
+from pystagram.helpers.protocols import PystagramApiClientProtocol
 from pystagram.components.fields import ContainerFields
 from pystagram.helpers.decorators import facebook_login_only
 from pystagram.helpers.errors import (
     PystagramApiEndpointError,
-    PystagramApiError,
     PystagramApiNotSupportedError,
     PystagramApiTimeoutError,
+    PystagramAuthenticationRequiredError,
     PystagramPublishingError,
 )
 
 
 class Container:
     """ The `Container` node of the Instagram Graph API.
-    :param graph_api: An instance of the :class:`PystagramGraphApi` class.
-    :type graph_api: :class:`PystagramGraphApi`
+    :param graph_api: An instance of the :class:`PystagramClient` class.
+    :type graph_api: :class:`PystagramClient`
     """
 
     UPLOAD_URI: str = "rupload.facebook.com/ig-api-upload"
     """ The base URI of resumable uploads."""
 
-    def __init__(self, graph_api: PystagramGraphApiProtocol) -> None:
+    def __init__(self, graph_api: PystagramApiClientProtocol) -> None:
         """ Initialize the `Container` node of the Instagram Graph API."""
         self.graph_api = graph_api
 
@@ -34,7 +34,7 @@ class Container:
         :type container_id: str
         :param fields: A list of :class:`pystagram.components.fields.container_fields.ContainerFields` to get from the container, defaults to None
         :type fields: list[str | ContainerFields] | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{container-id}` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
@@ -82,7 +82,7 @@ class Container:
         :type video: str | os.PathLike[str] | IO[bytes]
         :param offset: The position of the first byte to send, see :meth:`resume_upload` to continue an interrupted upload, defaults to 0
         :type offset: int, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :param timeout: Seconds to wait for the API to answer, defaults to 600
         :type timeout: float, optional
@@ -95,7 +95,7 @@ class Container:
 
         token = access_token or self.graph_api._access_token
         if not token:
-            raise PystagramApiError("An access token is required to upload a video.")
+            raise PystagramAuthenticationRequiredError()
         file_size = video.seek(0, os.SEEK_END)
         video.seek(offset)
         return self.graph_api.api_request(
@@ -119,7 +119,7 @@ class Container:
         :type container_id: str
         :param video: The path of the video, or a seekable file opened in binary mode.
         :type video: str | os.PathLike[str] | IO[bytes]
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :param timeout: Seconds to wait for the API to answer, defaults to 600
         :type timeout: float, optional
@@ -142,7 +142,7 @@ class Container:
         :type timeout: float, optional
         :param interval: The number of seconds between two checks, defaults to 60 as recommended by Meta
         :type interval: float, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The status of the container.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

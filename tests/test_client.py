@@ -1,12 +1,18 @@
+import pickle
+import traceback
+from io import BytesIO
+
 import pytest
 import requests
 
-from pystagram import PystagramGraphApi
+from pystagram import FacebookLoginFlow, PystagramClient
 from pystagram.components.scopes import Scopes
 from pystagram.helpers.errors import (
     PystagramApiError,
     PystagramApiRequestError,
     PystagramApiTimeoutError,
+    PystagramAuthenticationRequiredError,
+    PystagramLoginNotSupportedError,
     PystagramOAuthError,
     PystagramPermissionError,
     PystagramPublishingError,
@@ -68,7 +74,7 @@ def test_publishing_errors(api, graph, error):
 def test_instagram_oauth_error(api, instagram):
     api.reply({"error_type": "OAuthException", "code": 400, "error_message": "used"}, status=400)
     with pytest.raises(PystagramOAuthError) as caught:
-        instagram.oauth.create_token("code", "https://example.com/")
+        instagram.authenticate("code", "https://example.com/")
     assert caught.value.message == "used"
 
 
@@ -102,6 +108,37 @@ def test_network_errors(monkeypatch, graph, raised, expected):
     monkeypatch.setattr("pystagram.helpers.api_client.base_api_client.request", fail)
     with pytest.raises(expected):
         graph.media.get("9")
+
+
+@pytest.mark.parametrize("error", [requests.ConnectionError, requests.ReadTimeout])
+def test_network_errors_hide_secrets(monkeypatch, error):
+    def fail(url, params, **_):
+        raise error(f"Max retries exceeded with url: {url}?{params}")
+
+    monkeypatch.setattr("pystagram.helpers.api_client.base_api_client.request", fail)
+    # Variables, as the traceback shows the source of the calls
+    secret, code = "s3cret", "c0de"
+    client = PystagramClient(flow=FacebookLoginFlow(1, secret))
+    with pytest.raises(PystagramApiError, match=error.__name__) as caught:
+        client.authenticate(code, "https://example.com/cb")
+    text = "".join(traceback.format_exception(caught.value))
+    assert "/oauth/access_token" in text
+    assert secret not in text and code not in text
+    assert caught.value.__cause__ is None and caught.value.__context__ is None
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        PystagramAuthenticationRequiredError(),
+        PystagramLoginNotSupportedError("hashtag"),
+        PystagramApiTimeoutError("late"),
+        PystagramApiRequestError({"message": "bad", "code": 100}),
+    ],
+)
+def test_errors_can_be_pickled(error):
+    copy = pickle.loads(pickle.dumps(error))
+    assert (type(copy), str(copy), vars(copy)) == (type(error), str(error), vars(error))
 
 
 @pytest.mark.parametrize(
@@ -139,23 +176,11 @@ def test_pagination_max_pages(api, graph):
     assert len(api.sent) == 1
 
 
-def test_user_id_skips_pages_without_instagram_and_is_cached(api):
-    graph = PystagramGraphApi(1, "secret", "token")
-    api.reply({"data": [{"id": "page1"}, {"id": "page2", "instagram_business_account": {"id": "42"}}]})
-    assert (graph.user_id, graph.user_id) == ("42", "42")
-    assert len(api.sent) == 1
-
-
-def test_user_id_with_unified_login(api):
-    graph = PystagramGraphApi(1, "secret", "token")
-    api.reply({"error": {"code": 200, "message": "no pages permission"}}, status=403)
-    api.reply({"data": [{"id": "43"}]})
-    assert graph.user_id == "43"
-    assert api.last()[1].endswith("/me/assigned_instagram_accounts")
-
-
-def test_user_id_not_found(api):
-    api.reply({"data": []})
-    api.reply({"data": []})
-    with pytest.raises(PystagramApiError):
-        PystagramGraphApi(1, "secret", "token").user_id
+def test_access_token_is_required(api):
+    client = PystagramClient(flow=FacebookLoginFlow(1, "secret"), user_id="42")
+    for call in (client.user.media.get, lambda: client.media.delete("9"), lambda: client.container.upload("7", BytesIO(b"video"))):
+        with pytest.raises(PystagramAuthenticationRequiredError):
+            call()
+    assert api.sent == []
+    client.media.get("9", access_token="other")
+    assert api.last()[2]["access_token"] == "other"

@@ -18,9 +18,9 @@ class Likes:
         :type media_id: str | None, optional
         :param comment_id: The ID of the comment or reply, defaults to None
         :type comment_id: str | None, optional
-        :param user_id: The ID of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `POST /{user-id}/likes` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`
@@ -41,9 +41,9 @@ class Likes:
         :type media_id: str | None, optional
         :param comment_id: The ID of the comment or reply, defaults to None
         :type comment_id: str | None, optional
-        :param user_id: The ID of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `DELETE /{user-id}/likes` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

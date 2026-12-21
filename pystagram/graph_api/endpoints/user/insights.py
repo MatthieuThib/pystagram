@@ -39,7 +39,7 @@ class Insights:
         :type user_id: str, optional
         :param after: The cursor to get the next page of insights, defaults to None
         :type after: str, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :param metric_type: How to aggregate the results, required by most metrics, defaults to None
         :type metric_type: MetricType | None, optional

@@ -1,7 +1,7 @@
 from pystagram.helpers.api_client import PystagramApiResponse
 from pystagram.helpers.decorators import facebook_login_only
 from pystagram.helpers.formatters import format_fields
-from pystagram.helpers.protocols import PystagramGraphApiProtocol
+from pystagram.helpers.protocols import PystagramApiClientProtocol
 from pystagram.components.fields import MeFields, UserFields
 from pystagram.graph_api.endpoints.me.accounts import Accounts
 from pystagram.graph_api.endpoints.me.assigned_instagram_accounts import AssignedInstagramAccounts
@@ -9,10 +9,10 @@ from pystagram.graph_api.endpoints.me.assigned_instagram_accounts import Assigne
 
 class Me:
     """ The `Me` node of the Instagram Graph API.
-    :param graph_api: An instance of the :class:`PystagramGraphApi` class.
-    :type graph_api: :class:`PystagramGraphApi`
+    :param graph_api: An instance of the :class:`PystagramClient` class.
+    :type graph_api: :class:`PystagramClient`
     """
-    def __init__(self, graph_api: PystagramGraphApiProtocol) -> None:
+    def __init__(self, graph_api: PystagramApiClientProtocol) -> None:
         """ Initialize the `Me` node of the Instagram Graph API."""
         self.graph_api = graph_api
 
@@ -21,7 +21,7 @@ class Me:
         This endpoint translates to GET /{user-id}, based on the User ID identified by the access token used in the query.
         :param fields: A list of :class:`pystagram.components.fields.me_fields.MeFields` to get from the Facebook user, or of :class:`pystagram.components.fields.user_fields.UserFields` with Instagram Login, defaults to None
         :type fields: list[str | MeFields | UserFields] | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /me` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

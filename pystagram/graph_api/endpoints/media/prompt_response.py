@@ -23,7 +23,7 @@ class PromptResponse:
         :type limit: int | None, optional
         :param after: The cursor to get the next page of results, defaults to None
         :type after: str | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{media-id}/prompt_response` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

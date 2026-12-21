@@ -5,7 +5,7 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 import requests
 
-from pystagram import PystagramGraphApi, PystagramInstagramApi
+from pystagram import FacebookLoginFlow, InstagramLoginFlow, PystagramClient
 
 
 class FakeApi:
@@ -50,10 +50,10 @@ def api(monkeypatch: pytest.MonkeyPatch) -> FakeApi:
 
 
 @pytest.fixture
-def graph() -> PystagramGraphApi:
-    return PystagramGraphApi(app_id=1, app_secret="secret", access_token="token", user_id="42")
+def graph() -> PystagramClient[FacebookLoginFlow]:
+    return PystagramClient(flow=FacebookLoginFlow(1, "secret"), access_token="token", user_id="42")
 
 
 @pytest.fixture
-def instagram() -> PystagramInstagramApi:
-    return PystagramInstagramApi(app_id=1, app_secret="secret", access_token="token", user_id="42")
+def instagram() -> PystagramClient[InstagramLoginFlow]:
+    return PystagramClient(flow=InstagramLoginFlow(1, "secret"), access_token="token", user_id="42")

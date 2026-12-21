@@ -1,13 +1,28 @@
 from collections.abc import Mapping
-from typing import IO, Any, Protocol
+from typing import IO, TYPE_CHECKING, Any, Protocol
 
 from pystagram.helpers.api_client.api_response import PystagramApiResponse
 
+if TYPE_CHECKING:
+    from pystagram.flows import Flow
+    from pystagram.graph_api.endpoints import Me
+
 
 class PystagramApiClientProtocol(Protocol):
-    """Structural type for API clients used by endpoint nodes."""
+    """Structural type for the client used by endpoint nodes and flows."""
 
     _access_token: str | None
+    api_version: str
+    MAX_PAGES: int | None
+
+    @property
+    def flow(self) -> Flow: ...
+
+    @property
+    def user_id(self) -> str: ...
+
+    @property
+    def me(self) -> Me: ...
 
     def api_request(
         self,
@@ -22,20 +37,20 @@ class PystagramApiClientProtocol(Protocol):
     ) -> PystagramApiResponse: ...
 
 
-class PystagramGraphApiProtocol(PystagramApiClientProtocol, Protocol):
-    """Structural type for the clients of the Instagram Graph API, whatever the login."""
+class GraphApiNodeProtocol(Protocol):
+    """Structural type for nodes exposing a client."""
 
-    INSTAGRAM_LOGIN: bool
+    graph_api: PystagramApiClientProtocol
+
+
+class OauthClientProtocol(PystagramApiClientProtocol, Protocol):
+    """Structural type for the client used by the deprecated `oauth` node."""
+
     app_id: int
     app_secret: str
-    api_version: str
-    MAX_PAGES: int | None
-
-    @property
-    def user_id(self) -> str: ...
 
 
-class GraphApiNodeProtocol(Protocol):
-    """Structural type for nodes exposing a Graph API client."""
+class OauthNodeProtocol(Protocol):
+    """Structural type for the deprecated `oauth` node."""
 
-    graph_api: PystagramGraphApiProtocol
+    graph_api: OauthClientProtocol

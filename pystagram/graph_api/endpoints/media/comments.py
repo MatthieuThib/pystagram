@@ -19,7 +19,7 @@ class Comments:
         """ Get comments on an Instagram media.
         :param media_id: The ID of the media to get comments from.
         :type media_id: str
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :param fields: A list of :class:`pystagram.components.fields.CommentFields` to get, defaults to None
         :type fields: list[str | CommentFields] | None, optional
@@ -44,7 +44,7 @@ class Comments:
         :type media_id: str
         :param message: The message of the comment to create.
         :type message: str
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `POST /{media-id}/comments` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

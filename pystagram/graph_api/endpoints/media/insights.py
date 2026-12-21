@@ -24,7 +24,7 @@ class Insights:
         :type metrics: Sequence[str | MediaMetrics | ReelMetrics | StoryMetrics]
         :param breakdown: The breakdown of the insights data, only for the `navigation` and `profile_activity` metrics, defaults to None
         :type breakdown: Breakdown | None, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `GET /{media-id}/insights` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

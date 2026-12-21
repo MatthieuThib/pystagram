@@ -19,7 +19,7 @@ class Replies:
         """ Get all replies on an Instagram comment.
         :param comment_id: The ID of the Instagram comment.
         :type comment_id: str
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :param fields: A list of :class:`pystagram.components.fields.CommentFields` to get, defaults to None
         :type fields: list[str | CommentFields] | None, optional
@@ -44,7 +44,7 @@ class Replies:
         :type comment_id: str
         :param message: The message of the reply.
         :type message: str
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :type access_token: str, optional
         :return: The response from the `POST /{comment-id}/replies` endpoint.
         :rtype: :class:`pystagram.helpers.api_client.api_response.PystagramApiResponse`

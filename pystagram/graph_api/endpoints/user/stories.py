@@ -20,9 +20,9 @@ class Stories:
 
     def get(self, user_id: str | None = None, access_token: str | None = None, fields: list[str | MediaFields] | None = None, limit: int | None = None, after: str | None = None) -> PystagramApiResponse:
         """ Get a collection of story Instagram Media objects on an Instagram User.
-        :param user_id: The ID of the user to get stories from, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param user_id: The ID of the user to get stories from, inferred from the `PystagramClient` instance if None, defaults to None
         :type user_id: str, optional
-        :param access_token: The access token of the Instagram user, inferred from the `PystagramGraphApi` instance if None, defaults to None
+        :param access_token: The access token of the Instagram user, inferred from the `PystagramClient` instance if None, defaults to None
         :param fields: A list of :class:`pystagram.components.fields.MediaFields` to get, defaults to None
         :type fields: list[str | MediaFields] | None, optional
         :param limit: The number of results to get per page, defaults to None
