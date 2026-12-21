@@ -28,6 +28,14 @@ pystagram.flows.api\_host module
    :show-inheritance:
    :undoc-members:
 
+pystagram.flows.exchange module
+-------------------------------
+
+.. automodule:: pystagram.flows.exchange
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 pystagram.flows.facebook\_login\_flow module
 --------------------------------------------
 

@@ -29,14 +29,15 @@ The client is the same for all of them: `PystagramClient(flow=...)`.
 
 ## Features
 
-- get, publish and delete media (images, reels, stories, carousels)
-- upload local videos, with resumable uploads
+- get and publish media (images, reels, stories, carousels)
 - manage and reply to comments
 - get insights about accounts and media
 - log users in with Instagram or Facebook
 
 And, except with Instagram Login:
 
+- upload local videos, with resumable uploads
+- delete media
 - perform hashtag searches and business discovery
 - like media and comments
 - manage collaborations and product tags
@@ -169,6 +170,8 @@ client.user.media_publish.create(container_id=carousel_id)
 
 #### Publishing a local video
 
+Not available with Instagram Login, which only accepts the URL of a video: `ReelContainer(video_url="https://www.example.com/video.mp4")`.
+
 ```python
 from pystagram.components.containers import ReelContainer
 
@@ -200,7 +203,7 @@ Every error extends `PystagramApiError`, from `pystagram.helpers.errors`:
 | `PystagramPermissionError` | A permission is missing |
 | `PystagramRateLimitError` | Too many calls |
 | `PystagramPublishingError` | A media could not be created or published |
-| `PystagramApiRequestError` | Any other error returned by the API, and base class of the errors above |
+| `PystagramApiRequestError` | Any other error returned by the API, and base class of the four errors above |
 | `PystagramApiTimeoutError` | No answer in time |
 | `PystagramApiNotSupportedError` | The operation does not exist in the API |
 | `PystagramLoginNotSupportedError` | The operation is not available with Instagram Login (extends the error above) |

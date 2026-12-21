@@ -12,15 +12,19 @@
 #
 import os
 import sys
+import tomllib
+from datetime import date
+from pathlib import Path
+
 sys.path.insert(0, os.path.abspath('../..'))
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'pystagram'
-copyright = '2024, Matthieu THIBAUT'
+copyright = f'2024-{date.today().year}, Matthieu THIBAUT'
 author = 'Matthieu THIBAUT'
-release = '2.0.0'
+release = tomllib.loads((Path(__file__).parents[2] / 'pyproject.toml').read_text())['project']['version']
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
