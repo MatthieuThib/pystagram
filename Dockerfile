@@ -3,7 +3,7 @@ FROM python:${PYTHON_VERSION}-slim
 
 WORKDIR /app
 
-COPY pyproject.toml README.rst LICENSE ./
+COPY pyproject.toml README.md LICENSE ./
 COPY pystagram ./pystagram
 
 RUN python -m pip install --no-cache-dir .
