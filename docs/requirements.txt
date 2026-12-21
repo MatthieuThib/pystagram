@@ -1,2 +1,3 @@
-sphinx_rtd_theme
-.
+sphinx
+sphinx-rtd-theme
+requests>=2.32.4

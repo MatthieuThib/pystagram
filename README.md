@@ -14,18 +14,33 @@
 
 **Pystagram** is a python client for Instagram APIs.
 
-It provides a simple and easy to use interface for accessing endpoints of both [Graph](https://developers.facebook.com/docs/instagram-api) and [Basic Display](https://developers.facebook.com/docs/instagram-basic-display-api) APIs.
+It provides a simple and easy to use interface for the [Instagram Platform](https://developers.facebook.com/documentation/instagram-platform/overview), version **v27.0** of the Graph API, whatever the way your users log in:
+
+| Login | Flow | Facebook Page | Notes |
+|---|---|---|---|
+| Unified Login | `UnifiedLoginFlow` | Not required | Recommended by Meta for new integrations |
+| Facebook Login | `FacebookLoginFlow` | Required | |
+| Instagram Login | `InstagramLoginFlow` | Not required | Some endpoints are not available |
+| None, you already have an access token | `AccessTokenFlow` | Depends on the token | No app ID or secret needed |
+
+The client is the same for all of them: `PystagramClient(flow=...)`.
+
+> Upgrading from 1.x? See the [migration guide](https://github.com/MatthieuThib/pystagram/blob/main/MIGRATION.md). The Instagram Basic Display API was shut down by Meta on December 4, 2024, and its client has been removed.
 
 ## Features
 
-- Instagram Graph API:
-  - get and publish instagram media (posts, stories, reels)
-  - manage and reply to comments
-  - perform hashtag searches
-  - get metrics about Instagram Businesses and Creators.
-- Instagram Basic Display API:
-  - get user profile information
-  - get user media
+- get, publish and delete media (images, reels, stories, carousels)
+- upload local videos, with resumable uploads
+- manage and reply to comments
+- get insights about accounts and media
+- log users in with Instagram or Facebook
+
+And, except with Instagram Login:
+
+- perform hashtag searches and business discovery
+- like media and comments
+- manage collaborations and product tags
+- search for audio to attach to reels
 
 ## Installation
 
@@ -51,16 +66,16 @@ pip install .
 
 ### Setup account
 
-In order to use the Instagram APIs (Graph API and Basic Display API), some prerequisites are required, follow the getting started guide to set up your account and get the necessary credentials:
+Follow the getting started guide of the login you use to get the necessary credentials:
 
-- [Graph API](https://developers.facebook.com/docs/instagram-api/getting-started)
-- [Basic Display API](https://developers.facebook.com/docs/instagram-basic-display-api/getting-started)
+- [Unified Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started)
+- [Facebook Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-facebook-login/get-started)
+- [Instagram Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/get-started)
 
 This will provide you with the following credentials:
 
-- App ID
-- App Secret
-- Access Token
+- App ID and App Secret, to log users in (with Instagram Login, use the *Instagram* app ID and secret, which differ from those of the Meta app)
+- Access Token, if you generate one from the App Dashboard
 
 Instagram APIs use access tokens to authenticate requests. Those tokens are tied to specific permissions and can be generated for different purposes.
 Before calling any endpoint, make sure that the access token has the necessary permissions to request the endpoint.
@@ -69,23 +84,52 @@ See the [Permissions](https://developers.facebook.com/docs/permissions) page for
 
 ### Code examples
 
-#### Instagram Graph API
-
-**Publishing a media**
+#### Using your own access token
 
 ```python
 import os
 
-# Importing the necessary modules
-from pystagram import PystagramGraphApi
-from pystagram.components.containers import ImageContainer
+from pystagram import AccessTokenFlow, ApiHost, PystagramClient
 
-# Initializing the PystagramGraphApi with the necessary credentials
-graph_api = PystagramGraphApi(
-    app_id=int(os.getenv("APP_ID")),  # The App ID from the environment variables
-    app_secret=os.getenv("APP_SECRET"),  # The App Secret from the environment variables
-    access_token=os.getenv("ACCESS_TOKEN"),  # The Access Token from the environment variables
-)
+client = PystagramClient(flow=AccessTokenFlow(os.environ["ACCESS_TOKEN"], host=ApiHost.FACEBOOK))
+```
+
+Each host only accepts its own tokens: use `ApiHost.FACEBOOK`, `ApiHost.UNIFIED` or `ApiHost.INSTAGRAM`, depending on the login the token was created with.
+
+#### Logging users in
+
+```python
+import os
+
+from pystagram import InstagramLoginFlow, PystagramClient
+from pystagram.components.scopes import Scopes
+
+# Or FacebookLoginFlow(app_id, app_secret), or UnifiedLoginFlow(app_id, app_secret, config_id)
+flow = InstagramLoginFlow(os.environ["INSTAGRAM_APP_ID"], os.environ["INSTAGRAM_APP_SECRET"])
+client = PystagramClient(flow=flow)
+
+# 1. Redirect the user to this URL. With UnifiedLoginFlow, the scopes are set in the login configuration instead.
+redirect_uri = "https://www.example.com/callback"
+url = client.flow.authorization_url(redirect_uri, [Scopes.INSTAGRAM_BUSINESS_BASIC], state="<RANDOM_VALUE>")
+
+# 2. Check the state, then exchange the code received on the redirect URI. The client is ready to use.
+token = client.authenticate("<CODE>", redirect_uri)
+client.user.media.get()
+
+# 3. Store token.access_token, and use it to create the client next time
+client = PystagramClient(flow=flow, access_token=token.access_token)
+```
+
+A flow never keeps the access tokens of the users who log in: share it across your app, and create one client per user.
+
+With Instagram Login, `client.refresh_token()` extends a token for 60 days. With the other logins, the user must log in again once the token has expired.
+
+Any class with the members of the `pystagram.flows.Flow` protocol can be used as a flow.
+
+#### Publishing an image
+
+```python
+from pystagram.components.containers import ImageContainer
 
 # Creating an ImageContainer with the image URL and caption
 container = ImageContainer(
@@ -95,55 +139,85 @@ container = ImageContainer(
 )
 
 # Creating a media object with the ImageContainer
-response = graph_api.user.media.create(container)
+response = client.user.media.create(container)
 # Extracting the ID of the created media object
 container_id = response.data.get("id")
 
 # Publishing the created media object
-graph_api.user.media_publish.create(container_id=container_id)
+client.user.media_publish.create(container_id=container_id)
 ```
 
-#### Instagram Basic Display API
+#### Publishing a carousel
 
-**Fetch user media**
+The images and videos of a carousel are created first, then referenced by their ID.
 
 ```python
-import os
+from pystagram.components.containers import CarouselContainer, ImageContainer, VideoContainer
 
-from pystagram import PystagramBasicDisplayApi
-from pystagram.components.fields import MediaFields
+items = [
+    ImageContainer("https://www.example.com/image.jpg", is_carousel_item=True),
+    VideoContainer("https://www.example.com/video.mp4"),
+]
+children = [client.user.media.create(item).data["id"] for item in items]
+for child in children:
+    client.container.wait_until_ready(child)
 
-# Instantiate the PystagramBasicDisplayApi class with the necessary credentials
-basic_display_api = PystagramBasicDisplayApi(
-    app_id=int(os.getenv("APP_ID")),  # The App ID from the environment variables
-    app_secret=os.getenv("APP_SECRET"),  # The App Secret from the environment variables
-    access_token=os.getenv("ACCESS_TOKEN"),  # The Access Token from the environment variables
-)
-
-# Fetch the user's media from the API
-# The get() method sends a GET request to the API and returns the response
-response = basic_display_api.user.user_media.get()
-
-# Extract the user's media data from the response
-user_media = response.data.get("data")
+carousel_id = client.user.media.create(CarouselContainer(children, caption="your caption")).data["id"]
+client.container.wait_until_ready(carousel_id)
+client.user.media_publish.create(container_id=carousel_id)
 ```
+
+#### Publishing a local video
+
+```python
+from pystagram.components.containers import ReelContainer
+
+container_id = client.user.media.create(ReelContainer(resumable=True, caption="your caption")).data["id"]
+client.container.upload(container_id, "video.mp4")  # use resume_upload to continue after a network failure
+client.container.wait_until_ready(container_id)
+client.user.media_publish.create(container_id=container_id)
+```
+
+#### Getting insights
+
+```python
+from pystagram.components.metric_type import MetricType
+from pystagram.components.metrics import InsightMetrics, ReelMetrics
+from pystagram.components.periods import Periods
+
+client.media.insights.get("<MEDIA_ID>", [ReelMetrics.VIEWS, ReelMetrics.REACH])
+client.user.insights.get([InsightMetrics.VIEWS], Periods.DAY, metric_type=MetricType.TOTAL_VALUE)
+```
+
+### Errors
+
+Every error extends `PystagramApiError`, from `pystagram.helpers.errors`:
+
+| Error | Cause |
+|---|---|
+| `PystagramAuthenticationRequiredError` | The client has no access token yet, no request was sent |
+| `PystagramOAuthError` | The access token is invalid or expired |
+| `PystagramPermissionError` | A permission is missing |
+| `PystagramRateLimitError` | Too many calls |
+| `PystagramPublishingError` | A media could not be created or published |
+| `PystagramApiRequestError` | Any other error returned by the API, and base class of the errors above |
+| `PystagramApiTimeoutError` | No answer in time |
+| `PystagramApiNotSupportedError` | The operation does not exist in the API |
+| `PystagramLoginNotSupportedError` | The operation is not available with Instagram Login (extends the error above) |
+
+Errors returned by the API hold their `code`, `error_subcode`, `message` and `fbtrace_id`.
 
 ### Paginated endpoints
 
-Both APIs feature paginated endpoints, which means that the response of a request can be split into multiple pages. The pystagram library handles this by decorating the endpoints' methods with a custom decorator `@cursor_paginated`. When called, the decorated method will iterate over all the pages until there is no more pages to fetch or the maximum number of pages is reached.
-By default, the maximum number of pages is set to **None** (ie. no limit), but it can be changed by passing setting the attribute **MAX_PAGES** of the class to a different integer value.
+The API features paginated endpoints, which means that the response of a request can be split into multiple pages. The pystagram library handles this by decorating the endpoints' methods with a custom decorator `@cursor_paginated`. When called, the decorated method will iterate over all the pages until there are no more pages to fetch or the maximum number of pages is reached.
+By default, the maximum number of pages is set to **None** (ie. no limit), but it can be changed by setting the attribute **MAX_PAGES** of the class to a different integer value.
 
 ```python
-from pystagram import PystagramGraphApi
-
-# Initializing the PystagramGraphApi with the necessary credentials
-graph_api = PystagramGraphApi( ... )
-
 # Set the maximum number of pages to fetch from the API
-graph_api.MAX_PAGES = 5
+client.MAX_PAGES = 5
 
 # Request a cursor paginated endpoint
-response = graph_api.user.media.get()
+response = client.user.media.get()
 ```
 
 ## Contributors

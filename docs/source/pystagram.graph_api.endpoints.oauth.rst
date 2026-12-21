@@ -17,13 +17,13 @@ pystagram.graph\_api.endpoints.oauth.oauth module
 
 .. automodule:: pystagram.graph_api.endpoints.oauth.oauth
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 Module contents
 ---------------
 
 .. automodule:: pystagram.graph_api.endpoints.oauth
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
